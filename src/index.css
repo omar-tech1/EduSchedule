@@ -1145,6 +1145,46 @@ button:disabled {
   }
 }
 
+/* Accessible touch targets and compact 360px layouts. */
+@media (max-width: 760px) {
+  .icon-button,
+  .admin-lecture-actions .icon-button,
+  .primary-button,
+  .secondary-button,
+  .nav-item,
+  .admin-entry-department {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .app-shell,
+  .main-content,
+  .page-content,
+  .topbar,
+  .welcome-section,
+  .section-heading,
+  .filters-row {
+    min-width: 0;
+  }
+
+  .topbar-left .user-info,
+  .sidebar-bottom {
+    display: none;
+  }
+
+  .admin-day-lecture {
+    grid-template-columns: 92px minmax(0, 1fr) auto;
+  }
+}
+
+.form-conflict {
+  margin: 0;
+}
+
+.confirmation-modal {
+  max-width: 460px;
+}
+
 /* Small phones */
 
 @media (max-width: 420px) {
@@ -1805,6 +1845,25 @@ body {
   background: white;
   border-top: 1px solid #e1e8e0;
   border-left: 1px solid #e1e8e0;
+}
+
+/* A day track lets each lecture occupy its actual duration, including half-hour starts. */
+.student-schedule-track {
+  display: grid;
+  grid-column: span 11;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-auto-rows: minmax(78px, auto);
+  gap: 4px;
+  min-height: 88px;
+  padding: 4px;
+  background: white;
+  border-top: 1px solid #e1e8e0;
+  border-left: 1px solid #e1e8e0;
+}
+
+.student-schedule-track .student-lecture-card {
+  min-width: 0;
+  z-index: 1;
 }
 
 .student-lecture-card {
@@ -3685,3 +3744,4 @@ body {
     height: 42px;
   }
 }
+
