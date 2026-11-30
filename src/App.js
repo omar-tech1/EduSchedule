@@ -1,5 +1,5 @@
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import {
   LayoutDashboard,
@@ -24,10 +24,14 @@ import {
 import "./index.css";
 import "./v3.css";
 
-const supabase = createClient(
-  process.env.REACT_APP_SUPABASE_URL || "https://kfpxswcxwkghixvjzkgq.supabase.co",
-  process.env.REACT_APP_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_s12CvvVfkWB2BDXWE2MdyA_JKdWf40q"
-);
+const supabaseUrl = process.env.REACT_APP_SUPABASE_URL;
+const supabaseKey = process.env.REACT_APP_SUPABASE_PUBLISHABLE_KEY;
+
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error("Supabase environment variables are missing.");
+}
+
+const supabase = createClient(supabaseUrl, supabaseKey);
 
 const DAYS = [
   "الأحد",
@@ -49,49 +53,6 @@ const HALLS = ["مدرج 1", "مدرج 2", "مدرج 3", "مدرج 4"];
 const STUDY_YEARS = ["الأولى", "الثانية", "الثالثة", "الرابعة"];
 const SCHEDULE_DAYS = DAYS.filter((day) => day !== "الجمعة");
 const SCHEDULE_SLOTS = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
-
-const INITIAL_LECTURES = [
-  {
-    id: 1,
-    name: "برمجة الويب",
-    doctor: "د. أحمد محمد",
-    department: "تكنولوجيا التعليم",
-    hall: "مدرج 1",
-    day: "الأحد",
-    startTime: "09:00",
-    endTime: "11:00",
-  },
-  {
-    id: 2,
-    name: "أساسيات التصميم",
-    doctor: "د. منى علي",
-    department: "فنية",
-    hall: "مدرج 2",
-    day: "الأحد",
-    startTime: "11:00",
-    endTime: "13:00",
-  },
-  {
-    id: 3,
-    name: "نظريات الموسيقى",
-    doctor: "د. خالد حسن",
-    department: "موسيقى",
-    hall: "مدرج 3",
-    day: "الاثنين",
-    startTime: "10:00",
-    endTime: "12:00",
-  },
-  {
-    id: 4,
-    name: "قواعد البيانات",
-    doctor: "د. أحمد محمد",
-    department: "تكنولوجيا التعليم",
-    hall: "مدرج 2",
-    day: "الثلاثاء",
-    startTime: "12:00",
-    endTime: "14:00",
-  },
-];
 
 const EMPTY_FORM = {
   name: "",
@@ -118,20 +79,18 @@ function mapDbLecture(row) {
   };
 }
 
-async function getOrCreateNamedRow(table, name) {
-  const { data: existing, error: selectError } = await supabase
+async function getNamedRowId(table, name) {
+  const { data, error } = await supabase
     .from(table).select("id,name").eq("name", name).maybeSingle();
-  if (selectError) throw selectError;
-  if (existing) return existing.id;
-  const { data, error } = await supabase.from(table).insert({ name }).select("id").single();
   if (error) throw error;
+  if (!data) throw new Error("REFERENCE_NOT_FOUND");
   return data.id;
 }
 
 async function toDbLecture(lecture) {
   const [department_id, hall_id] = await Promise.all([
-    getOrCreateNamedRow("departments", lecture.department),
-    getOrCreateNamedRow("halls", lecture.hall),
+    getNamedRowId("departments", lecture.department),
+    getNamedRowId("halls", lecture.hall),
   ]);
   return {
     title: lecture.name.trim(),
@@ -152,6 +111,38 @@ function formatTime(time) {
   return `${displayHour}:${String(minute).padStart(2, "0")} ${period}`;
 }
 
+function timeToMinutes(time) {
+  const [hour, minute] = time.split(":").map(Number);
+  return hour * 60 + minute;
+}
+
+function timesOverlap(first, second) {
+  return timeToMinutes(first.startTime) < timeToMinutes(second.endTime)
+    && timeToMinutes(first.endTime) > timeToMinutes(second.startTime);
+}
+
+function getSchedulePlacement(lecture) {
+  const startOffset = timeToMinutes(lecture.startTime) - (8 * 60);
+  const duration = timeToMinutes(lecture.endTime) - timeToMinutes(lecture.startTime);
+  const column = Math.max(0, Math.floor(startOffset / 60));
+  const span = Math.max(1, Math.ceil(((startOffset % 60) + duration) / 60));
+  return {
+    gridColumn: `${column + 1} / span ${span}`,
+    marginInlineStart: `${(startOffset % 60) / 60 * 100}%`,
+  };
+}
+
+function getSafeErrorMessage(error, action) {
+  const code = error?.code;
+  const details = `${error?.message || ""} ${error?.details || ""}`;
+  if (code === "23P01" || details.includes("HALL_TIME_CONFLICT")) return "المدرج محجوز بالفعل في هذا اليوم والوقت. اختر وقتًا أو مدرجًا آخر.";
+  if (details.includes("DOCTOR_TIME_CONFLICT")) return "الدكتور مرتبط بمحاضرة أخرى في هذا اليوم والوقت.";
+  if (details.includes("COHORT_TIME_CONFLICT")) return "هذه الفرقة لديها محاضرة أخرى في هذا اليوم والوقت.";
+  if (code === "42501") return "ليس لديك صلاحية لتنفيذ هذا الإجراء.";
+  if (details.includes("REFERENCE_NOT_FOUND")) return "القسم أو المدرج المختار غير متاح. حدّث الصفحة وحاول مرة أخرى.";
+  return `تعذر ${action}. حاول مرة أخرى.`;
+}
+
 function App() {
   const [lectures, setLectures] = useState([]);
   const [session, setSession] = useState(null);
@@ -168,6 +159,7 @@ function App() {
   const [notice, setNotice] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState(null);
+  const [lectureToDelete, setLectureToDelete] = useState(null);
   const [showStudentPortal, setShowStudentPortal] = useState(false);
   const [showAdminLogin, setShowAdminLogin] = useState(false);
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem("eduschedule-theme") === "dark");
@@ -179,6 +171,8 @@ function App() {
   const [studentError, setStudentError] = useState("");
   const [adminDepartmentChoice, setAdminDepartmentChoice] = useState("");
   const [adminYearChoice, setAdminYearChoice] = useState("");
+  const modalRef = useRef(null);
+  const sidebarRef = useRef(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -200,6 +194,34 @@ function App() {
   }, [session]);
 
   useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      if (showForm) closeForm();
+      else if (lectureToDelete) setLectureToDelete(null);
+      else if (mobileMenuOpen) setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    if (showForm) requestAnimationFrame(() => modalRef.current?.focus());
+    if (mobileMenuOpen) requestAnimationFrame(() => sidebarRef.current?.querySelector("button")?.focus());
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showForm, lectureToDelete, mobileMenuOpen]); // closeForm is recreated with current form state
+
+  function trapFocus(event) {
+    if (event.key !== "Tab") return;
+    const focusable = [...event.currentTarget.querySelectorAll("button:not([disabled]), input:not([disabled]), select:not([disabled]), [href]")];
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  useEffect(() => {
     if (!session) {
       setLectures([]);
       return;
@@ -211,7 +233,7 @@ function App() {
       .order("day_of_week").order("start_time")
       .then(({ data, error }) => {
         if (!active) return;
-        if (error) setNotice({ type: "error", message: `تعذر تحميل المحاضرات: ${error.message}` });
+        if (error) setNotice({ type: "error", message: getSafeErrorMessage(error, "تحميل المحاضرات") });
         else setLectures((data || []).map(mapDbLecture));
         setDataLoading(false);
       });
@@ -222,13 +244,13 @@ function App() {
     event.preventDefault();
     setAuthBusy(true);
     const { error } = await supabase.auth.signInWithPassword({ email: authEmail, password: authPassword });
-    if (error) setNotice({ type: "error", message: `تعذر تسجيل الدخول: ${error.message}` });
+    if (error) setNotice({ type: "error", message: "تعذر تسجيل الدخول. راجع البريد الإلكتروني وكلمة المرور." });
     setAuthBusy(false);
   }
 
   async function signOut() {
     const { error } = await supabase.auth.signOut();
-    if (error) setNotice({ type: "error", message: error.message });
+    if (error) setNotice({ type: "error", message: "تعذر تسجيل الخروج. حاول مرة أخرى." });
   }
 
   async function loadStudentSchedule(event) {
@@ -244,7 +266,7 @@ function App() {
       .order("day_of_week")
       .order("start_time");
     if (error) {
-      setStudentError(`تعذر تحميل الجدول: ${error.message}`);
+      setStudentError("تعذر تحميل الجدول الآن. حاول مرة أخرى.");
       setStudentLectures([]);
     } else {
       setStudentLectures((data || []).map(mapDbLecture).sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.startTime.localeCompare(b.startTime)));
@@ -252,56 +274,58 @@ function App() {
     setStudentLoading(false);
   }
 
+  function validateLecture(candidate, excludedId = null) {
+    const start = timeToMinutes(candidate.startTime);
+    const end = timeToMinutes(candidate.endTime);
+    if (start < 8 * 60 || end > 18 * 60 || end <= start) {
+      return "يجب أن يكون وقت المحاضرة بين 08:00 و18:00 وأن تكون النهاية بعد البداية.";
+    }
+
+    const overlaps = lectures.filter((lecture) => lecture.id !== excludedId && lecture.day === candidate.day && timesOverlap(lecture, candidate));
+    const hallConflict = overlaps.find((lecture) => lecture.hall === candidate.hall);
+    if (hallConflict) return `${candidate.hall} محجوز بالفعل من ${formatTime(hallConflict.startTime)} إلى ${formatTime(hallConflict.endTime)}.`;
+    const doctorConflict = overlaps.find((lecture) => lecture.doctor.trim().toLowerCase() === candidate.doctor.trim().toLowerCase());
+    if (doctorConflict && candidate.doctor.trim()) return "الدكتور مرتبط بمحاضرة أخرى في نفس الوقت.";
+    const cohortConflict = overlaps.find((lecture) => lecture.department === candidate.department && lecture.studyYear === candidate.studyYear);
+    if (cohortConflict) return "هذه الفرقة لديها محاضرة أخرى في نفس الوقت.";
+    return "";
+  }
+
+  function getSuggestedForm(overrides = {}) {
+    const candidate = {
+      ...EMPTY_FORM,
+      department: adminDepartmentChoice || session?.user?.app_metadata?.department || EMPTY_FORM.department,
+      studyYear: adminYearChoice || EMPTY_FORM.studyYear,
+      ...overrides,
+    };
+    const availableHall = HALLS.find((hall) => !lectures.some((lecture) => lecture.id !== editingId && lecture.day === candidate.day && lecture.hall === hall && timesOverlap(lecture, candidate)));
+    return { ...candidate, hall: availableHall || candidate.hall };
+  }
+
   function updateForm(event) {
     const { name, value } = event.target;
-    setForm((previous) => ({ ...previous, [name]: value }));
+    setForm((previous) => {
+      const next = { ...previous, [name]: value };
+      if (["day", "startTime", "endTime"].includes(name)) {
+        const availableHall = HALLS.find((hall) => !lectures.some((lecture) => lecture.id !== editingId && lecture.day === next.day && lecture.hall === hall && timesOverlap(lecture, next)));
+        if (availableHall) next.hall = availableHall;
+      }
+      return next;
+    });
   }
 
   function closeForm() {
     setShowForm(false);
-    setForm({ ...EMPTY_FORM, department: adminDepartmentChoice || session?.user?.app_metadata?.department || EMPTY_FORM.department, studyYear: adminYearChoice || EMPTY_FORM.studyYear });
+    setForm(getSuggestedForm());
     setEditingId(null);
   }
 
- async  function addLecture(event) {
+  async function addLecture(event) {
     event.preventDefault();
     setNotice(null);
-
-    const start = Number(form.startTime.replace(":", ""));
-    const end = Number(form.endTime.replace(":", ""));
-
-    if (start < 800 || end > 1800) {
-      setNotice({
-        type: "error",
-        message: "مواعيد المحاضرات لازم تكون بين 8 صباحًا و6 مساءً.",
-      });
-      return;
-    }
-
-    if (end <= start) {
-      setNotice({
-        type: "error",
-        message: "وقت النهاية لازم يكون بعد وقت البداية.",
-      });
-      return;
-    }
-
-    const  conflict = lectures.find((lecture) => {
-      if (lecture.day !== form.day || lecture.hall !== form.hall) {
-        return false;
-      }
-
-      return (
-        form.startTime < lecture.endTime &&
-        form.endTime > lecture.startTime
-      );
-    });
-
-    if (conflict) {
-      setNotice({
-        type: "error",
-        message: `${conflict.hall} محجوز بالفعل يوم ${conflict.day} من ${formatTime(conflict.startTime)} إلى ${formatTime(conflict.endTime)} لمحاضرة "${conflict.name}". اختار وقتًا آخر أو مدرجًا مختلفًا.`,
-      });
+    const validationError = validateLecture(form);
+    if (validationError) {
+      setNotice({ type: "error", message: validationError });
       return;
     }
 
@@ -315,28 +339,25 @@ function App() {
       setNotice({ type: "success", message: "تمت إضافة المحاضرة وحفظها في قاعدة البيانات." });
       closeForm();
     } catch (error) {
-      const message = error.code === "23P01" || String(error.message).includes("HALL_TIME_CONFLICT")
-        ? "المدرج محجوز بالفعل في هذا اليوم والوقت. اختار وقتًا أو مدرجًا آخر."
-        : `تعذر حفظ المحاضرة: ${error.message}`;
-      setNotice({ type: "error", message });
+      setNotice({ type: "error", message: getSafeErrorMessage(error, "حفظ المحاضرة") });
     }
   }
 
   async function deleteLecture(id) {
     const lecture = lectures.find((item) => item.id === id);
     if (!lecture) return;
+    setLectureToDelete(lecture);
+  }
 
-    const confirmed = window.confirm(
-      `هل أنت متأكد من حذف محاضرة "${lecture.name}"؟`
-    );
-
-    if (!confirmed) return;
-
+  async function confirmDeleteLecture() {
+    const lecture = lectureToDelete;
+    if (!lecture) return;
     try {
-      const { error } = await supabase.from("lectures").delete().eq("id", id);
+      const { error } = await supabase.from("lectures").delete().eq("id", lecture.id);
       if (error) throw error;
 
-      setLectures((previous) => previous.filter((item) => item.id !== id));
+      setLectures((previous) => previous.filter((item) => item.id !== lecture.id));
+      setLectureToDelete(null);
       setNotice({
         type: "success",
         message: `تم حذف محاضرة "${lecture.name}" بنجاح.`,
@@ -452,44 +473,9 @@ function App() {
   async function saveLecture(event) {
     event.preventDefault();
     setNotice(null);
-
-    const start = Number(form.startTime.replace(":", ""));
-    const end = Number(form.endTime.replace(":", ""));
-
-    if (start < 800 || end > 1800) {
-      setNotice({
-        type: "error",
-        message: "المواعيد لازم تكون بين 8 صباحًا و6 مساءً.",
-      });
-      return;
-    }
-
-    if (end <= start) {
-      setNotice({
-        type: "error",
-        message: "وقت النهاية لازم يكون بعد وقت البداية.",
-      });
-      return;
-    }
-
-    const conflict = lectures.find((lecture) => {
-      if (lecture.id === editingId) return false;
-
-      if (lecture.day !== form.day || lecture.hall !== form.hall) {
-        return false;
-      }
-
-      return (
-        form.startTime < lecture.endTime &&
-        form.endTime > lecture.startTime
-      );
-    });
-
-    if (conflict) {
-      setNotice({
-        type: "error",
-        message: `المدرج محجوز يوم ${conflict.day} من ${formatTime(conflict.startTime)} إلى ${formatTime(conflict.endTime)} لمحاضرة "${conflict.name}".`,
-      });
+    const validationError = validateLecture(form, editingId);
+    if (validationError) {
+      setNotice({ type: "error", message: validationError });
       return;
     }
 
@@ -503,12 +489,15 @@ function App() {
       setNotice({ type: "success", message: "تم تعديل المحاضرة وحفظ التغييرات." });
       closeForm();
     } catch (error) {
-      const message = error.code === "23P01" || String(error.message).includes("HALL_TIME_CONFLICT")
-        ? "المدرج محجوز بالفعل في هذا اليوم والوقت. اختار وقتًا أو مدرجًا آخر."
-        : `تعذر تعديل المحاضرة: ${error.message}`;
-      setNotice({ type: "error", message });
+      setNotice({ type: "error", message: getSafeErrorMessage(error, "تعديل المحاضرة") });
     }
   }
+
+  const formValidationMessage = showForm ? validateLecture(form, editingId) : "";
+  const hallAvailability = new Map(HALLS.map((hall) => [
+    hall,
+    !lectures.some((lecture) => lecture.id !== editingId && lecture.day === form.day && lecture.hall === hall && timesOverlap(lecture, form)),
+  ]));
   
   const themeButton = (
     <button
@@ -552,18 +541,15 @@ function App() {
                       {SCHEDULE_DAYS.map((day) => (
                         <Fragment key={day}>
                           <div className="student-schedule-day student-schedule-row-label">{day}</div>
-                          {SCHEDULE_SLOTS.map((slot) => {
-                            const lecture = studentLectures.find((item) => item.day === day && item.startTime === slot);
-                            return (
-                              <div className="student-schedule-cell" key={day + slot}>
-                                {lecture && <article className="student-lecture-card">
+                          <div className="student-schedule-track">
+                            {studentLectures.filter((item) => item.day === day).map((lecture) => (
+                                <article className="student-lecture-card" key={lecture.id} style={getSchedulePlacement(lecture)}>
                                   <strong>{lecture.name}</strong>
                                   <span>{lecture.doctor || "عضو هيئة التدريس"}</span>
                                   <small>{lecture.hall}</small>
-                                </article>}
-                              </div>
-                            );
-                          })}
+                                </article>
+                            ))}
+                          </div>
                         </Fragment>
                       ))}
                     </div>
@@ -709,7 +695,7 @@ function App() {
 
   return (
     <div className="app-shell" dir="rtl">
-      <aside className={`sidebar ${mobileMenuOpen ? "open" : ""}`}>
+      <aside ref={sidebarRef} className={`sidebar ${mobileMenuOpen ? "open" : ""}`} onKeyDown={mobileMenuOpen ? trapFocus : undefined}>
         <div className="brand">
           <div className="brand-icon">
             <GraduationCap size={26} />
@@ -834,7 +820,7 @@ function App() {
             <button
               className="primary-button"
               onClick={() => {
-                setForm({ ...EMPTY_FORM, department: adminDepartmentChoice || session?.user?.app_metadata?.department || EMPTY_FORM.department, studyYear: adminYearChoice || EMPTY_FORM.studyYear });
+                setForm(getSuggestedForm());
                 setEditingId(null);
                 setNotice(null);
                 setShowForm(true);
@@ -1041,6 +1027,15 @@ function App() {
         </section>
       </main>
 
+      {lectureToDelete && (
+        <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setLectureToDelete(null); }}>
+          <section className="lecture-modal confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title" tabIndex="-1" onKeyDown={trapFocus} ref={modalRef}>
+            <header className="modal-header"><div><h2 id="delete-title">تأكيد حذف المحاضرة</h2><p>هل تريد حذف «{lectureToDelete.name}» نهائيًا؟</p></div><button className="icon-button" type="button" onClick={() => setLectureToDelete(null)} aria-label="إغلاق نافذة التأكيد"><X size={21} /></button></header>
+            <footer className="modal-actions"><button type="button" className="secondary-button" onClick={() => setLectureToDelete(null)}>إلغاء</button><button type="button" className="primary-button delete-action" onClick={confirmDeleteLecture}><Trash2 size={18} />حذف المحاضرة</button></footer>
+          </section>
+        </div>
+      )}
+
       {showForm && (
         <div
           className="modal-backdrop"
@@ -1049,10 +1044,13 @@ function App() {
           }}
         >
           <section
+            ref={modalRef}
             className="lecture-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="modal-title"
+            tabIndex="-1"
+            onKeyDown={trapFocus}
           >
             <header className="modal-header">
               <div>
@@ -1108,7 +1106,7 @@ function App() {
                   >
                     {HALLS.map((hall) => (
                       <option key={hall} value={hall}>
-                        {hall}
+                        {hall} — {hallAvailability.get(hall) ? "متاح" : "محجوز"}
                       </option>
                     ))}
                   </select>
@@ -1157,19 +1155,14 @@ function App() {
                 </label>
               </div>
 
-           {notice && (
+              {(formValidationMessage || notice?.type === "error") && (
   <div
-    className={`notice ${notice.type}`}
-    role="alert"
-    aria-live="assertive"
+    className="notice error form-conflict"
+    role="status"
+    aria-live="polite"
   >
-    {notice.type === "error" ? (
-      <CircleAlert size={20} />
-    ) : (
-      <CheckCircle2 size={20} />
-    )}
-
-    <span>{notice.message}</span>
+    <CircleAlert size={20} />
+    <span>{formValidationMessage || notice.message}</span>
   </div>
 )}
 
@@ -1201,4 +1194,5 @@ function App() {
 }
 
 export default App;
+
 
