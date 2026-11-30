@@ -691,7 +691,6 @@ function App() {
               <button className="primary-button" type="button" disabled={!adminYearChoice} onClick={() => { setDepartmentFilter(adminDepartmentChoice); setActivePage("المحاضرات"); }}>
                 <CalendarDays size={18} /> دخول جدول القسم
               </button>
-              <button className="entry-change-button" type="button" onClick={() => { setAdminDepartmentChoice(""); setAdminYearChoice(""); }}>تغيير القسم</button>
             </div>
           )}
         </section>
