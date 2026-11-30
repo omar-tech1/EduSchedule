@@ -259,7 +259,7 @@ function App() {
 
   function closeForm() {
     setShowForm(false);
-    setForm(EMPTY_FORM);
+    setForm({ ...EMPTY_FORM, department: adminDepartmentChoice || session?.user?.app_metadata?.department || EMPTY_FORM.department, studyYear: adminYearChoice || EMPTY_FORM.studyYear });
     setEditingId(null);
   }
 
@@ -306,7 +306,8 @@ function App() {
     }
 
     try {
-      const payload = await toDbLecture (form);
+      const scoped = session?.user?.app_metadata?.department;
+      const payload = await toDbLecture(scoped && session.user.app_metadata.role !== "admin" ? { ...form, department: scoped } : form);
       const { data, error } = await supabase.from("lectures").insert(payload)
         .select("id,title,instructor,day_of_week,start_time,end_time,study_year,departments(name),halls(name)").single();
       if (error) throw error;
@@ -486,7 +487,8 @@ function App() {
     }
 
     try {
-      const payload = await toDbLecture(form);
+      const scoped = session?.user?.app_metadata?.department;
+      const payload = await toDbLecture(scoped && session.user.app_metadata.role !== "admin" ? { ...form, department: scoped } : form);
       const { data, error } = await supabase.from("lectures").update(payload).eq("id", editingId)
         .select("id,title,instructor,day_of_week,start_time,end_time,study_year,departments(name),halls(name)").single();
       if (error) throw error;
@@ -825,7 +827,7 @@ function App() {
             <button
               className="primary-button"
               onClick={() => {
-                setForm(EMPTY_FORM);
+                setForm({ ...EMPTY_FORM, department: adminDepartmentChoice || session?.user?.app_metadata?.department || EMPTY_FORM.department, studyYear: adminYearChoice || EMPTY_FORM.studyYear });
                 setEditingId(null);
                 setNotice(null);
                 setShowForm(true);
