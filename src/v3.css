@@ -313,3 +313,32 @@
 #root .v3-screen .modal-actions { background: transparent !important; border-top: 1px solid var(--bd) !important; }
 }
 
+
+/* Student portal additions: search, export, now/next, free rooms, doctor schedule */
+.student-export-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.student-tools { display: grid; gap: 12px; margin: 14px 0; }
+.student-search { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #39745a55; border-radius: 12px; background: #fff; }
+.student-search input { flex: 1; border: 0; outline: 0; background: transparent; font: inherit; color: inherit; }
+.student-now-next { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.student-now-next > div { padding: 10px 14px; border-radius: 12px; background: #eef5f0; display: grid; gap: 2px; }
+.student-now-next .now-card { border: 2px solid #39745a; }
+.student-now-next small { color: #39745a; font-weight: 700; }
+.student-now-next span { font-size: .85em; opacity: .8; }
+.today-tag { margin-inline-start: 6px; padding: 1px 8px; border-radius: 999px; background: #c0392b; color: #fff; font-size: .7em; font-style: normal; }
+.student-schedule-row-label.is-today, .student-day-card.is-today > header { background: #214738; color: #fff; }
+.student-lecture-card.is-now, .student-day-lecture.is-now { outline: 2px solid #c0392b; box-shadow: 0 0 0 3px #c0392b33; }
+.student-extras { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+.student-extras > div { padding: 14px; border-radius: 14px; background: #eef5f0; }
+.student-extras h4 { margin: 0 0 8px; }
+.student-extras ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.student-extras .free-rooms li { display: flex; justify-content: space-between; }
+.student-extras li.free span { color: #1e7a46; font-weight: 700; }
+.student-extras li.busy span { color: #c0392b; font-weight: 700; }
+.student-extras select { width: 100%; padding: 8px; border-radius: 10px; font: inherit; }
+.dark-mode .student-search { background: #1c2621; }
+.dark-mode .student-now-next > div, .dark-mode .student-extras > div { background: #1c2621; }
+@media (max-width: 700px) { .student-now-next, .student-extras { grid-template-columns: 1fr; } }
+@media print { .student-tools, .student-extras, .student-export-buttons { display: none !important; } }
+.student-search input { background: transparent !important; box-shadow: none !important; border: 0 !important; padding: 4px; }
+.student-schedule-row-label.is-today { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.student-schedule-row-label .today-tag { margin: 0; }
