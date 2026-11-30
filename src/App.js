@@ -132,6 +132,104 @@ function getSchedulePlacement(lecture) {
   };
 }
 
+
+const JS_DAY_TO_ARABIC = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+const STUDENT_CHOICE_KEY = "eduschedule-student-choice";
+
+function loadStudentChoice() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STUDENT_CHOICE_KEY) || "null");
+    if (saved && DEPARTMENTS.includes(saved.department) && STUDY_YEARS.includes(saved.year)) return saved;
+  } catch (error) { /* ignore broken saved value */ }
+  return null;
+}
+
+function getNowInfo(date = new Date()) {
+  return { day: JS_DAY_TO_ARABIC[date.getDay()], minutes: date.getHours() * 60 + date.getMinutes() };
+}
+
+function getLectureStatus(lecture, now) {
+  if (lecture.day !== now.day) return "";
+  const start = timeToMinutes(lecture.startTime);
+  const end = timeToMinutes(lecture.endTime);
+  if (now.minutes >= start && now.minutes < end) return "now";
+  return "";
+}
+
+function findNextLecture(lectures, now) {
+  const dayIndex = JS_DAY_TO_ARABIC.indexOf(now.day);
+  let best = null;
+  lectures.forEach((lecture) => {
+    const index = JS_DAY_TO_ARABIC.indexOf(lecture.day);
+    const distance = ((index - dayIndex + 7) % 7) * 1440 + timeToMinutes(lecture.startTime) - now.minutes;
+    if (distance > 0 && (!best || distance < best.distance)) best = { lecture, distance };
+  });
+  return best?.lecture || null;
+}
+
+function matchesStudentQuery(lecture, query) {
+  const q = query.trim().toLowerCase();
+  return !q || [lecture.name, lecture.doctor, lecture.hall].some((v) => (v || "").toLowerCase().includes(q));
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function buildIcs(lectures, title) {
+  const codes = { "الأحد": "SU", "الاثنين": "MO", "الثلاثاء": "TU", "الأربعاء": "WE", "الخميس": "TH", "السبت": "SA" };
+  const offsets = { "الأحد": 0, "الاثنين": 1, "الثلاثاء": 2, "الأربعاء": 3, "الخميس": 4, "السبت": 6 };
+  const now = new Date();
+  const sunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+  const pad = (n) => String(n).padStart(2, "0");
+  const stamp = (date, time) => `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}T${time.replace(":", "")}00`;
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//EduSchedule//AR", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${title}`];
+  lectures.forEach((lecture) => {
+    const date = new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + (offsets[lecture.day] ?? 0));
+    lines.push("BEGIN:VEVENT", `UID:${lecture.id}@eduschedule`, `DTSTAMP:${stamp(now, "00:00")}`,
+      `DTSTART;TZID=Africa/Cairo:${stamp(date, lecture.startTime)}`, `DTEND;TZID=Africa/Cairo:${stamp(date, lecture.endTime)}`,
+      `RRULE:FREQ=WEEKLY;BYDAY=${codes[lecture.day] || "SU"}`, `SUMMARY:${lecture.name}`,
+      `LOCATION:${lecture.hall}`, `DESCRIPTION:${lecture.doctor || ""}`, "END:VEVENT");
+  });
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n");
+}
+
+function exportScheduleImage(lectures, title) {
+  const rows = SCHEDULE_DAYS.map((day) => ({ day, items: lectures.filter((item) => item.day === day) })).filter((row) => row.items.length);
+  const width = 1000;
+  const rowHeight = 34;
+  const height = 130 + rows.reduce((sum, row) => sum + 46 + row.items.length * rowHeight, 0) + 20;
+  const canvas = document.createElement("canvas");
+  canvas.width = width * 2; canvas.height = height * 2;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(2, 2);
+  ctx.direction = "rtl"; ctx.textAlign = "right";
+  ctx.fillStyle = "#fffaf0"; ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#214738"; ctx.fillRect(0, 0, width, 90);
+  ctx.fillStyle = "#fff"; ctx.font = "bold 28px Cairo, Tahoma, sans-serif"; ctx.fillText(title, width - 30, 55);
+  let y = 120;
+  rows.forEach((row) => {
+    ctx.fillStyle = "#39745a"; ctx.fillRect(20, y - 24, width - 40, 34);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 20px Cairo, Tahoma, sans-serif"; ctx.fillText(row.day, width - 34, y);
+    y += 36;
+    row.items.forEach((lecture) => {
+      ctx.fillStyle = "#1f2d27"; ctx.font = "17px Cairo, Tahoma, sans-serif";
+      ctx.fillText(`${formatTime(lecture.startTime)} - ${formatTime(lecture.endTime)}   ${lecture.name}   ${lecture.doctor || ""}   ${lecture.hall}`, width - 34, y);
+      y += rowHeight;
+    });
+    y += 10;
+  });
+  canvas.toBlob((blob) => blob && downloadBlob(blob, "schedule.png"), "image/png");
+}
+
 function getSafeErrorMessage(error, action) {
   const code = error?.code;
   const details = `${error?.message || ""} ${error?.details || ""}`;
@@ -163,8 +261,16 @@ function App() {
   const [showStudentPortal, setShowStudentPortal] = useState(false);
   const [showAdminLogin, setShowAdminLogin] = useState(false);
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem("eduschedule-theme") === "dark");
-  const [studentDepartment, setStudentDepartment] = useState(DEPARTMENTS[0]);
-  const [studentYear, setStudentYear] = useState(STUDY_YEARS[0]);
+  const [studentDepartment, setStudentDepartment] = useState(() => loadStudentChoice()?.department || DEPARTMENTS[0]);
+  const [studentYear, setStudentYear] = useState(() => loadStudentChoice()?.year || STUDY_YEARS[0]);
+  const [allLectures, setAllLectures] = useState([]);
+  const [studentQuery, setStudentQuery] = useState("");
+  const [doctorChoice, setDoctorChoice] = useState("");
+  const [nowInfo, setNowInfo] = useState(() => getNowInfo());
+  useEffect(() => {
+    const timer = setInterval(() => setNowInfo(getNowInfo()), 60000);
+    return () => clearInterval(timer);
+  }, []);
   const [studentLectures, setStudentLectures] = useState([]);
   const [studentLoading, setStudentLoading] = useState(false);
   const [studentSearched, setStudentSearched] = useState(false);
@@ -258,6 +364,13 @@ function App() {
     setStudentLoading(true);
     setStudentError("");
     setStudentSearched(true);
+    setStudentQuery("");
+    try { localStorage.setItem(STUDENT_CHOICE_KEY, JSON.stringify({ department: studentDepartment, year: studentYear })); } catch (storageError) { /* ignore */ }
+    supabase.from("lectures")
+      .select("id,title,instructor,day_of_week,start_time,end_time,study_year,departments(name),halls(name)")
+      .then(({ data: everything, error: everythingError }) => {
+        if (!everythingError) setAllLectures((everything || []).map(mapDbLecture));
+      });
     const { data, error } = await supabase
       .from("lectures")
       .select("id,title,instructor,day_of_week,start_time,end_time,study_year,departments!inner(name),halls(name)")
@@ -531,7 +644,22 @@ function App() {
               <button className="primary-button student-submit" type="submit" disabled={studentLoading}><CalendarDays size={18} />{studentLoading ? "جارٍ تحميل الجدول..." : "عرض الجدول"}</button>
             </form>
             {studentError && <div className="notice error" role="alert">{studentError}</div>}
-            {studentSearched && !studentLoading && !studentError && <section className="student-results"><div className="student-results-heading"><div><h3>جدول {studentDepartment} — الفرقة {studentYear}</h3><span>{studentLectures.length} محاضرة</span></div>{studentLectures.length > 0 && <button className="primary-button student-print-button" type="button" onClick={() => window.print()}><Printer size={17} /> طباعة الجدول</button>}</div>
+            {studentSearched && !studentLoading && !studentError && <section className="student-results"><div className="student-results-heading"><div><h3>جدول {studentDepartment} — الفرقة {studentYear}</h3><span>{studentLectures.length} محاضرة</span></div>{studentLectures.length > 0 && <div className="student-export-buttons">
+                <button className="primary-button student-print-button" type="button" onClick={() => window.print()}><Printer size={17} /> PDF / طباعة</button>
+                <button className="primary-button student-print-button" type="button" onClick={() => exportScheduleImage(studentLectures, `جدول ${studentDepartment} - الفرقة ${studentYear}`)}>حفظ كصورة</button>
+                <button className="primary-button student-print-button" type="button" onClick={() => downloadBlob(new Blob([buildIcs(studentLectures, `جدول ${studentDepartment} - الفرقة ${studentYear}`)], { type: "text/calendar;charset=utf-8" }), "schedule.ics")}>إضافة للتقويم</button>
+              </div>}</div>
+              {studentLectures.length > 0 && <div className="student-tools">
+                <label className="student-search"><Search size={16} /><input type="search" value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} placeholder="ابحث باسم المادة أو الدكتور أو القاعة" aria-label="بحث في الجدول" /></label>
+                {(() => {
+                  const current = studentLectures.find((l) => getLectureStatus(l, nowInfo) === "now");
+                  const next = findNextLecture(studentLectures, nowInfo);
+                  return <div className="student-now-next">
+                    <div className="now-card"><small>دلوقتي</small><strong>{current ? current.name : "مفيش محاضرة دلوقتي"}</strong>{current && <span>{current.hall} · حتى {formatTime(current.endTime)}</span>}</div>
+                    <div className="next-card"><small>الجاية</small><strong>{next ? next.name : "—"}</strong>{next && <span>{next.day} {formatTime(next.startTime)} · {next.hall}</span>}</div>
+                  </div>;
+                })()}
+              </div>}
               {studentLectures.length ? (
                 <div className="student-schedule-wrap">
                   <div className="student-schedule-desktop">
@@ -540,10 +668,10 @@ function App() {
                       {SCHEDULE_SLOTS.map((slot) => <div className="student-schedule-day" key={slot}>{formatTime(slot)}</div>)}
                       {SCHEDULE_DAYS.map((day) => (
                         <Fragment key={day}>
-                          <div className="student-schedule-day student-schedule-row-label">{day}</div>
+                          <div className={`student-schedule-day student-schedule-row-label ${day === nowInfo.day ? "is-today" : ""}`}>{day}{day === nowInfo.day && <em className="today-tag">اليوم</em>}</div>
                           <div className="student-schedule-track">
-                            {studentLectures.filter((item) => item.day === day).map((lecture) => (
-                                <article className="student-lecture-card" key={lecture.id} style={getSchedulePlacement(lecture)}>
+                            {studentLectures.filter((item) => item.day === day && matchesStudentQuery(item, studentQuery)).map((lecture) => (
+                                <article className={`student-lecture-card ${getLectureStatus(lecture, nowInfo) === "now" ? "is-now" : ""}`} key={lecture.id} style={getSchedulePlacement(lecture)}>
                                   <strong>{lecture.name}</strong>
                                   <span>{lecture.doctor || "عضو هيئة التدريس"}</span>
                                   <small>{lecture.hall}</small>
@@ -556,12 +684,12 @@ function App() {
                   </div>
                   <div className="student-schedule-mobile">
                     {SCHEDULE_DAYS.map((day) => {
-                      const dayLectures = studentLectures.filter((item) => item.day === day);
+                      const dayLectures = studentLectures.filter((item) => item.day === day && matchesStudentQuery(item, studentQuery));
                       return (
-                        <article className="student-day-card" key={day}>
-                          <header>{day}</header>
+                        <article className={`student-day-card ${day === nowInfo.day ? "is-today" : ""}`} key={day}>
+                          <header>{day}{day === nowInfo.day && <em className="today-tag">اليوم</em>}</header>
                           {dayLectures.length ? <div className="student-day-list">
-                            {dayLectures.map((lecture) => <div className="student-day-lecture" key={lecture.id}>
+                            {dayLectures.map((lecture) => <div className={`student-day-lecture ${getLectureStatus(lecture, nowInfo) === "now" ? "is-now" : ""}`} key={lecture.id}>
                               <time>{formatTime(lecture.startTime)} – {formatTime(lecture.endTime)}</time>
                               <div><strong>{lecture.name}</strong><span>{lecture.doctor || "عضو هيئة التدريس"} · {lecture.hall}</span></div>
                             </div>)}
@@ -570,6 +698,21 @@ function App() {
                       );
                     })}
                   </div>
+                  <section className="student-extras">
+                    <div className="free-rooms"><h4>القاعات الفاضية دلوقتي</h4>
+                      {nowInfo.day === "الجمعة" ? <p>النهارده إجازة.</p> : <ul>{HALLS.map((hall) => {
+                        const busy = allLectures.some((l) => l.hall === hall && getLectureStatus(l, nowInfo) === "now");
+                        return <li key={hall} className={busy ? "busy" : "free"}>{hall} <span>{busy ? "مشغولة" : "فاضية"}</span></li>;
+                      })}</ul>}
+                    </div>
+                    <div className="doctor-schedule"><h4>جدول دكتور</h4>
+                      <select value={doctorChoice} onChange={(e) => setDoctorChoice(e.target.value)} aria-label="اختر الدكتور">
+                        <option value="">اختر الدكتور</option>
+                        {[...new Set(allLectures.map((l) => l.doctor).filter(Boolean))].sort().map((doctor) => <option key={doctor} value={doctor}>{doctor}</option>)}
+                      </select>
+                      {doctorChoice && <ul>{allLectures.filter((l) => l.doctor === doctorChoice).sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.startTime.localeCompare(b.startTime)).map((l) => <li key={l.id}>{l.day} · {formatTime(l.startTime)} – {formatTime(l.endTime)} · {l.name} · {l.hall}</li>)}</ul>}
+                    </div>
+                  </section>
                 </div>              ) : <div className="empty-state"><CalendarDays size={30} /><strong>لسه مفيش جدول للفرقة دي</strong><p>المسؤول لسه ما أضافش محاضرات للفرقة دي.</p></div>}
             </section>}
             <button className="student-back-button" type="button" onClick={() => { setShowStudentPortal(false); setStudentSearched(false); setStudentError(""); }}>العودة لتسجيل دخول المسؤول</button>
