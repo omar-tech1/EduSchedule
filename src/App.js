@@ -332,14 +332,21 @@ function App() {
 
     if (!confirmed) return;
 
-    setLectures((previous) =>
-      previous.filter((item) => item.id !== id)
-    );
+    try {
+      const { error } = await supabase.from("lectures").delete().eq("id", id);
+      if (error) throw error;
 
-    setNotice({
-      type: "success",
-      message: `تم حذف محاضرة "${lecture.name}" بنجاح.`,
-    });
+      setLectures((previous) => previous.filter((item) => item.id !== id));
+      setNotice({
+        type: "success",
+        message: `تم حذف محاضرة "${lecture.name}" بنجاح.`,
+      });
+    } catch {
+      setNotice({
+        type: "error",
+        message: "تعذر حذف المحاضرة. تأكد من صلاحيات الحساب ثم حاول مرة أخرى.",
+      });
+    }
   }
 
   const accountDepartment = session?.user?.app_metadata?.department || "";
