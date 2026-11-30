@@ -243,6 +243,7 @@
   background: var(--head) !important; color: var(--headtx) !important; border-color: var(--bd) !important; font-weight: 800;
 }
 #root .v3-screen .student-schedule-cell, #root .v3-screen .admin-schedule-cell { background: var(--s1) !important; border-color: var(--bd) !important; }
+#root .v3-screen .student-schedule-track { background: var(--s1) !important; border-color: var(--bd) !important; }
 #root .v3-screen .student-lecture-card, #root .v3-screen .admin-lecture-card {
   background: linear-gradient(160deg,var(--okbg),var(--s1)) !important; border: 1px solid var(--bd) !important; border-inline-start: 3px solid var(--pr) !important; border-radius: 10px !important; box-shadow: none !important;
 }
