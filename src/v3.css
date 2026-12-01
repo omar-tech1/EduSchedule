@@ -505,3 +505,47 @@
 #root .v3-screen .student-search { background: var(--s2) !important; border-color: var(--bd) !important; }
 #root .v3-screen .student-now-next small { color: var(--pr) !important; }
 #root .v3-screen.dark-mode .student-schedule-row-label.is-today, #root .v3-screen.dark-mode .student-day-card.is-today > header { background: var(--pr); color: var(--onp); }
+
+/* ---------- Print / PDF: only the schedule table, A4 landscape, one page, light colors ---------- */
+.print-title { display: none; }
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  #root .v3-screen, #root .v3-screen.dark-mode {
+    --bg:#ffffff; --s1:#ffffff; --s2:#f1f5f2; --bd:#e4eae6; --tx:#0e1d15; --mu:#5d6f65;
+    --pr:#0f7a55; --pr2:#14a674; --onp:#ffffff; --okbg:#e6f6ee; --head:#e6f3ec; --headtx:#0b5a3f;
+    color: var(--tx) !important; background: #fff !important; background-image: none !important;
+  }
+  html, body, #root { height: auto !important; min-height: 0 !important; overflow: visible !important; background: #fff !important; }
+  #root .app-shell.v3-screen { display: block !important; min-height: 0 !important; height: auto !important; }
+  #root .app-shell > *:not(.main-content),
+  #root .main-content > *:not(.page-content),
+  #root .page-content > *:not(.print-area),
+  #root .print-area .section-heading,
+  #root .print-area .filters-row,
+  #root .print-area .table-footer,
+  #root .print-area .admin-schedule-mobile,
+  #root .print-area .admin-lecture-actions { display: none !important; }
+  #root .main-content, #root .page-content { display: block !important; margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: none !important; background: none !important; }
+  #root .print-area { display: block !important; padding: 0 !important; margin: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+  #root .print-area .print-title { display: block !important; margin: 0 0 6px; color: #0b5a3f !important; font-size: 18px; font-weight: 800; text-align: center; }
+  #root .print-area .admin-schedule-view { padding: 0 !important; }
+  #root .print-area .admin-schedule-desktop { display: block !important; }
+  #root .print-area .admin-schedule-grid {
+    grid-template-columns: 56px repeat(11, minmax(0, 1fr)) !important; width: 100% !important; min-width: 0 !important;
+    border-radius: 8px !important;
+  }
+  #root .print-area, #root .print-area * { print-color-adjust: exact; -webkit-print-color-adjust: exact; box-shadow: none !important; }
+  #root .print-area .admin-schedule-corner, #root .print-area .admin-schedule-header, #root .print-area .admin-schedule-day-label { min-height: 24px !important; padding: 2px 1px !important; font-size: 10px !important; }
+  #root .print-area .admin-schedule-cell { min-height: 70px !important; padding: 2px !important; display: grid; gap: 2px; align-content: start; }
+  #root .print-area .admin-lecture-card { display: block !important; min-height: 0 !important; padding: 2px 3px !important; border-radius: 4px !important; line-height: 1.2 !important; }
+  #root .print-area .admin-lecture-card strong { display: block; font-size: 8.5px !important; line-height: 1.2 !important; overflow: visible !important; }
+  #root .print-area .admin-lecture-card span, #root .print-area .admin-lecture-card small { display: inline !important; font-size: 7px !important; line-height: 1.2 !important; overflow: visible !important; }
+  #root .print-area .admin-lecture-card small::before { content: " \00b7  "; }
+}
+
+/* Admin schedule page: today row, live lecture, now/next, extras (same look as the student page) */
+#root .admin-schedule-day-label.is-today { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: var(--pr, #0f7a55) !important; color: var(--onp, #fff) !important; }
+#root .admin-schedule-day-label .today-tag { margin: 0; }
+#root .admin-lecture-card.is-now, #root .admin-day-lecture.is-now { outline: 2px solid #c0392b; box-shadow: 0 0 0 3px #c0392b33; }
+#root .admin-extras { margin-top: 18px; }
+@media print { #root .admin-now-next, #root .admin-extras { display: none !important; } }

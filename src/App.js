@@ -585,6 +585,7 @@ function App() {
 
   const departmentScope = headDepartment;
 
+  const scheduleTitle = `جدول ${adminDepartmentChoice || headDepartment || "كل الأقسام"}${adminYearChoice ? ` - الفرقة ${adminYearChoice}` : ""}`;
   const filteredLectures = lectures
     .filter((lecture) => !departmentScope || lecture.department === departmentScope)
     .filter((lecture) => !adminDepartmentChoice || lecture.department === adminDepartmentChoice)
@@ -1235,7 +1236,8 @@ function App() {
           )}
 
           {activePage === "المحاضرات" && (
-          <section className="schedule-section">
+          <section className="schedule-section print-area">
+            <h2 className="print-title">{scheduleTitle}</h2>
             <div className="section-heading">
               <div>
                 <h2>
@@ -1261,6 +1263,17 @@ function App() {
                   <FileSpreadsheet size={17} />
                   تصدير CSV
                 </button>
+
+                {filteredLectures.length > 0 && <>
+                  <button className="secondary-button" onClick={() => exportScheduleImage(filteredLectures, scheduleTitle)}>
+                    <Download size={17} />
+                    حفظ كصورة
+                  </button>
+                  <button className="secondary-button" onClick={() => downloadBlob(new Blob([buildIcs(filteredLectures, scheduleTitle)], { type: "text/calendar;charset=utf-8" }), "schedule.ics")}>
+                    <CalendarDays size={17} />
+                    إضافة للتقويم
+                  </button>
+                </>}
               </div>
             </div>
 
@@ -1312,6 +1325,15 @@ function App() {
               </select>
             </div>
 
+            {filteredLectures.length > 0 && (() => {
+              const current = filteredLectures.find((l) => getLectureStatus(l, nowInfo) === "now");
+              const next = findNextLecture(filteredLectures, nowInfo);
+              return <div className="student-tools admin-now-next"><div className="student-now-next">
+                <div className="now-card"><small>دلوقتي</small><strong>{current ? current.name : "مفيش محاضرة دلوقتي"}</strong>{current && <span>{current.hall} · حتى {formatTime(current.endTime)}</span>}</div>
+                <div className="next-card"><small>الجاية</small><strong>{next ? next.name : "—"}</strong>{next && <span>{next.day} {formatTime(next.startTime)} · {next.hall}</span>}</div>
+              </div></div>;
+            })()}
+
             {filteredLectures.length ? (
               <div className="admin-schedule-view">
                 <div className="admin-schedule-desktop">
@@ -1320,13 +1342,13 @@ function App() {
                     {SCHEDULE_SLOTS.map((slot) => <div className="admin-schedule-header" key={slot}>{formatTime(slot)}</div>)}
                     {SCHEDULE_DAYS.map((day) => (
                       <Fragment key={day}>
-                        <div className="admin-schedule-day-label">{day}</div>
+                        <div className={`admin-schedule-day-label ${day === nowInfo.day ? "is-today" : ""}`}>{day}{day === nowInfo.day && <em className="today-tag">اليوم</em>}</div>
                         {SCHEDULE_SLOTS.map((slot) => {
                           const dayLectures = filteredLectures.filter((item) => item.day === day && item.startTime === slot);
                           return (
                             <div className="admin-schedule-cell" key={day + slot}>
                               {dayLectures.map((lecture) => (
-                                <article className="admin-lecture-card" key={lecture.id}>
+                                <article className={`admin-lecture-card ${getLectureStatus(lecture, nowInfo) === "now" ? "is-now" : ""}`} key={lecture.id}>
                                   <strong>{lecture.name}</strong>
                                   <span>{lecture.doctor || "عضو هيئة التدريس"}</span>
                                   <small>{lecture.hall}</small>
@@ -1351,7 +1373,7 @@ function App() {
                         <header>{day}</header>
                         <div className="admin-day-list">
                           {dayLectures.map((lecture) => (
-                            <div className="admin-day-lecture" key={lecture.id}>
+                            <div className={`admin-day-lecture ${getLectureStatus(lecture, nowInfo) === "now" ? "is-now" : ""}`} key={lecture.id}>
                               <time>{formatTime(lecture.startTime)} – {formatTime(lecture.endTime)}</time>
                               <div><strong>{lecture.name}</strong><span>{lecture.doctor || "عضو هيئة التدريس"} · {lecture.hall}</span></div>
                               <div className="admin-lecture-actions">
@@ -1367,6 +1389,22 @@ function App() {
                 </div>
               </div>
             ) : <div className="empty-state"><Search size={30} /><strong>مفيش محاضرات مطابقة</strong><p>جرّب تغيّر كلمات البحث أو الفلاتر.</p><button className="secondary-button" onClick={() => { setSearch(""); setDepartmentFilter("الكل"); setDayFilter("الكل"); }}>مسح الفلاتر</button></div>}
+
+            <section className="student-extras admin-extras">
+              <div className="free-rooms"><h4>القاعات الفاضية دلوقتي</h4>
+                {nowInfo.day === "الجمعة" ? <p>النهارده إجازة.</p> : <ul>{HALLS.map((hall) => {
+                  const busy = lectures.some((l) => l.hall === hall && getLectureStatus(l, nowInfo) === "now");
+                  return <li key={hall} className={busy ? "busy" : "free"}>{hall} <span>{busy ? "مشغولة" : "فاضية"}</span></li>;
+                })}</ul>}
+              </div>
+              <div className="doctor-schedule"><h4>جدول دكتور</h4>
+                <select value={doctorChoice} onChange={(e) => setDoctorChoice(e.target.value)} aria-label="اختر الدكتور">
+                  <option value="">اختر الدكتور</option>
+                  {[...new Set(lectures.map((l) => l.doctor).filter(Boolean))].sort().map((doctor) => <option key={doctor} value={doctor}>{doctor}</option>)}
+                </select>
+                {doctorChoice && <ul>{lectures.filter((l) => l.doctor === doctorChoice).sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.startTime.localeCompare(b.startTime)).map((l) => <li key={l.id}>{l.day} · {formatTime(l.startTime)} – {formatTime(l.endTime)} · {l.name} · {l.hall}</li>)}</ul>}
+              </div>
+            </section>
 
             <footer className="table-footer">
               <span>
