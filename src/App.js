@@ -20,7 +20,16 @@ import {
   CircleAlert,
   CheckCircle2,
   Pencil,
+  Monitor,
+  Palette,
+  ChefHat,
+  Music,
+  Building2,
+  Download,
+  UserRound,
+  TriangleAlert,
 } from "lucide-react";
+import HallsPanel, { HALL_NAMES } from "./halls";
 import "./index.css";
 import "./v3.css";
 
@@ -49,7 +58,15 @@ const DEPARTMENTS = [
   "موسيقى",
 ];
 
-const HALLS = ["مدرج 1", "مدرج 2", "مدرج 3", "مدرج 4"];
+// One icon + colour per department (department picker). Unknown names fall back to GraduationCap.
+const DEPARTMENT_STYLE = {
+  "تكنولوجيا التعليم": { Icon: Monitor, tone: "tone-blue" },
+  "فنية": { Icon: Palette, tone: "tone-orange" },
+  "اقتصاد منزلي": { Icon: ChefHat, tone: "tone-rose" },
+  "موسيقى": { Icon: Music, tone: "tone-violet" },
+};
+
+const HALLS = HALL_NAMES;
 const STUDY_YEARS = ["الأولى", "الثانية", "الثالثة", "الرابعة"];
 const SCHEDULE_DAYS = DAYS.filter((day) => day !== "الجمعة");
 const SCHEDULE_SLOTS = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
@@ -59,7 +76,7 @@ const EMPTY_FORM = {
   doctor: "",
   department: "تكنولوجيا التعليم",
   studyYear: "الأولى",
-  hall: "مدرج 1",
+  hall: HALL_NAMES[0],
   day: "الأحد",
   startTime: "08:00",
   endTime: "10:00",
@@ -72,7 +89,7 @@ function mapDbLecture(row) {
     doctor: row.instructor || "",
     department: row.departments?.name || "تكنولوجيا التعليم",
     studyYear: row.study_year || "",
-    hall: row.halls?.name || "مدرج 1",
+    hall: row.halls?.name || "",
     day: row.day_of_week || "الأحد",
     startTime: String(row.start_time || "09:00").slice(0, 5),
     endTime: String(row.end_time || "11:00").slice(0, 5),
@@ -353,6 +370,7 @@ function App() {
   const [studentError, setStudentError] = useState("");
   const [adminDepartmentChoice, setAdminDepartmentChoice] = useState("");
   const [adminYearChoice, setAdminYearChoice] = useState("");
+  const [showHallPicker, setShowHallPicker] = useState(false);
   const modalRef = useRef(null);
   const sidebarRef = useRef(null);
 
@@ -378,7 +396,8 @@ function App() {
   useEffect(() => {
     const onKeyDown = (event) => {
       if (event.key !== "Escape") return;
-      if (showForm) closeForm();
+      if (showHallPicker) setShowHallPicker(false);
+      else if (showForm) closeForm();
       else if (lectureToDelete) setLectureToDelete(null);
       else if (mobileMenuOpen) setMobileMenuOpen(false);
     };
@@ -386,7 +405,7 @@ function App() {
     if (showForm) requestAnimationFrame(() => modalRef.current?.focus());
     if (mobileMenuOpen) requestAnimationFrame(() => sidebarRef.current?.querySelector("button")?.focus());
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [showForm, lectureToDelete, mobileMenuOpen]); // closeForm is recreated with current form state
+  }, [showForm, showHallPicker, lectureToDelete, mobileMenuOpen]); // closeForm is recreated with current form state
 
   function trapFocus(event) {
     if (event.key !== "Tab") return;
@@ -682,6 +701,24 @@ function App() {
     }
   }
 
+  const todayLectures = lectures
+    .filter((l) => l.day === nowInfo.day && (!adminDepartmentChoice || l.department === adminDepartmentChoice))
+    .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+  // Conflicts are only detected from existing lectures (read only, nothing is written).
+  const conflicts = [];
+  lectures.forEach((a, i) => lectures.slice(i + 1).forEach((b) => {
+    if (a.day !== b.day || !timesOverlap(a, b)) return;
+    if (a.hall === b.hall) conflicts.push({ key: `h${a.id}-${b.id}`, text: `${a.hall} محجوز لمحاضرتين يوم ${a.day}: ${a.name} و${b.name}` });
+    else if (a.doctor && a.doctor.trim().toLowerCase() === b.doctor.trim().toLowerCase()) conflicts.push({ key: `d${a.id}-${b.id}`, text: `${a.doctor} لديه محاضرتان في نفس الوقت يوم ${a.day}: ${a.name} و${b.name}` });
+  }));
+
+  const doctorRows = [...new Set(lectures.map((l) => l.doctor.trim()).filter(Boolean))].sort().map((name) => {
+    const items = lectures.filter((l) => l.doctor.trim() === name)
+      .sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.startTime.localeCompare(b.startTime));
+    return { name, items, busyNow: items.some((l) => getLectureStatus(l, nowInfo) === "now") };
+  });
+
   const formValidationMessage = showForm ? validateLecture(form, editingId) : "";
   const hallAvailability = new Map(HALLS.map((hall) => [
     hall,
@@ -881,10 +918,10 @@ function App() {
           <p>اختار القسم والفرقة علشان تبدأ إدارة جدولك.</p>
           {!adminDepartmentChoice ? (
             <div className="admin-entry-departments">
-              {DEPARTMENTS.map((department, index) => {
-                const DepartmentIcon = [GraduationCap, CalendarDays, MapPin, Users][index];
+              {DEPARTMENTS.map((department) => {
+                const { Icon: DepartmentIcon, tone } = DEPARTMENT_STYLE[department] || { Icon: GraduationCap, tone: "tone-blue" };
                 return (
-                  <button className="admin-entry-department" type="button" key={department} onClick={() => setAdminDepartmentChoice(department)}>
+                  <button className={`admin-entry-department ${tone}`} type="button" key={department} onClick={() => setAdminDepartmentChoice(department)}>
                     <span><DepartmentIcon size={28} /></span>
                     <strong>{department}</strong>
                     <small>إدارة جدول القسم</small>
@@ -902,7 +939,7 @@ function App() {
                   {STUDY_YEARS.map((year) => <option key={year} value={year}>الفرقة {year}</option>)}
                 </select>
               </label>
-              <button className="primary-button" type="button" disabled={!adminYearChoice} onClick={() => { setDepartmentFilter(adminDepartmentChoice); setActivePage("المحاضرات"); }}>
+              <button className="primary-button" type="button" disabled={!adminYearChoice} onClick={() => { setDepartmentFilter(adminDepartmentChoice); setActivePage("نظرة عامة"); }}>
                 <CalendarDays size={18} /> دخول جدول القسم
               </button>
             </div>
@@ -936,6 +973,13 @@ function App() {
 
         <nav className="sidebar-nav">
           <button
+            className={`nav-item ${activePage === "نظرة عامة" ? "active" : ""}`}
+            onClick={() => { setActivePage("نظرة عامة"); setMobileMenuOpen(false); }}
+          >
+            <LayoutDashboard size={19} />
+            <span>نظرة عامة</span>
+          </button>
+          <button
             className={`nav-item ${activePage === "المحاضرات" ? "active" : ""}`}
             onClick={() => {
               setActivePage("المحاضرات");
@@ -944,6 +988,20 @@ function App() {
           >
             <CalendarDays size={19} />
             <span>جدول المحاضرات</span>
+          </button>
+          <button
+            className={`nav-item ${activePage === "القاعات والمدرجات" ? "active" : ""}`}
+            onClick={() => { setActivePage("القاعات والمدرجات"); setMobileMenuOpen(false); }}
+          >
+            <Building2 size={19} />
+            <span>القاعات والمدرجات</span>
+          </button>
+          <button
+            className={`nav-item ${activePage === "الدكاترة" ? "active" : ""}`}
+            onClick={() => { setActivePage("الدكاترة"); setMobileMenuOpen(false); }}
+          >
+            <UserRound size={19} />
+            <span>الدكاترة</span>
           </button>
           <button
             className="nav-item"
@@ -1050,7 +1108,7 @@ function App() {
             </button>
           </section>
 
-          <section className="stats-grid">
+          {(activePage === "نظرة عامة" || activePage === "المحاضرات") && <section className="stats-grid">
             <article className="stat-card">
               <div className="stat-icon purple">
                 <CalendarDays size={23} />
@@ -1096,7 +1154,69 @@ function App() {
                 <small>دكاترة مسجلون</small>
               </div>
             </article>
-          </section>
+          </section>}
+
+          {activePage === "نظرة عامة" && (
+            <section className="dash-extra">
+              {conflicts.length > 0 && (
+                <div className="dash-conflicts" role="alert">
+                  <TriangleAlert size={20} />
+                  <div>
+                    <strong>تنبيه تعارض: {conflicts.length} {conflicts.length === 1 ? "حالة" : "حالات"}</strong>
+                    <ul>{conflicts.slice(0, 4).map((c) => <li key={c.key}>{c.text}</li>)}</ul>
+                  </div>
+                </div>
+              )}
+              <div className="dash-quick">
+                <button type="button" onClick={() => { setForm(getSuggestedForm()); setEditingId(null); setNotice(null); setShowForm(true); }}><Plus size={20} /><strong>إضافة محاضرة</strong></button>
+                <button type="button" onClick={() => setActivePage("المحاضرات")}><CalendarDays size={20} /><strong>عرض جدول الفرقة</strong></button>
+                <button type="button" onClick={exportLectures}><Download size={20} /><strong>تصدير CSV</strong></button>
+                <button type="button" onClick={() => setActivePage("القاعات والمدرجات")}><Building2 size={20} /><strong>القاعات والمدرجات</strong></button>
+              </div>
+              <div className="dash-columns">
+                <section className="dash-card">
+                  <h3><Clock size={18} /> محاضرات النهارده ({nowInfo.day})</h3>
+                  {todayLectures.length ? <ul className="dash-list">
+                    {todayLectures.slice(0, 5).map((l) => <li key={l.id} className={getLectureStatus(l, nowInfo) === "now" ? "is-now" : ""}>
+                      <time>{formatTime(l.startTime)} – {formatTime(l.endTime)}</time>
+                      <div><strong>{l.name}</strong><span>{l.doctor || "عضو هيئة التدريس"} · {l.hall} · الفرقة {l.studyYear}</span></div>
+                    </li>)}
+                  </ul> : <p className="dash-empty">{nowInfo.day === "الجمعة" ? "النهارده إجازة." : "مفيش محاضرات النهارده."}</p>}
+                  {todayLectures.length > 5 && <button type="button" className="dash-link" onClick={() => setActivePage("المحاضرات")}>عرض الكل ({todayLectures.length})</button>}
+                </section>
+                <section className="dash-card">
+                  <h3><Building2 size={18} /> حالة المدرجات الآن</h3>
+                  <ul className="dash-halls">
+                    {HALLS.map((hall) => {
+                      const busy = lectures.some((l) => l.hall === hall && getLectureStatus(l, nowInfo) === "now");
+                      return <li key={hall} className={busy ? "busy" : "free"}>{hall}<span>{busy ? "مشغول" : "متاح"}</span></li>;
+                    })}
+                  </ul>
+                  <button type="button" className="dash-link" onClick={() => setActivePage("القاعات والمدرجات")}>كل التفاصيل</button>
+                </section>
+              </div>
+            </section>
+          )}
+
+          {activePage === "القاعات والمدرجات" && (
+            <section className="schedule-section halls-page">
+              <div className="section-heading"><div><h2><Building2 size={21} /> القاعات والمدرجات</h2><p>الحالة الحالية لكل قاعة، محسوبة من المحاضرات المسجلة.</p></div></div>
+              <HallsPanel halls={HALLS} lectures={lectures} now={nowInfo} />
+            </section>
+          )}
+
+          {activePage === "الدكاترة" && (
+            <section className="schedule-section doctors-page">
+              <div className="section-heading"><div><h2><UserRound size={21} /> الدكاترة</h2><p>أعضاء هيئة التدريس ومحاضراتهم، محسوبة من المحاضرات المسجلة.</p></div></div>
+              {doctorRows.length ? <div className="doctors-grid">
+                {doctorRows.map((d) => <article key={d.name} className="doctor-card">
+                  <header><span className="hall-icon"><UserRound size={20} /></span><h3>{d.name}</h3><em className={`hall-pill ${d.busyNow ? "busy" : "free"}`}>{d.busyNow ? "في محاضرة الآن" : "متاح الآن"}</em></header>
+                  <p>{d.items.length} محاضرة في الأسبوع</p>
+                  <ul>{d.items.map((l) => <li key={l.id}>{l.day} · {formatTime(l.startTime)} – {formatTime(l.endTime)} · {l.name} · {l.hall}</li>)}</ul>
+                </article>)}
+              </div> : <div className="empty-state"><UserRound size={30} /><strong>مفيش دكاترة مسجلين</strong></div>}
+            </section>
+          )}
 
           {activePage === "المحاضرات" && (
           <section className="schedule-section">
@@ -1317,18 +1437,23 @@ function App() {
               <div className="form-grid">
                 <label className="form-field">
                   <span>المدرج *</span>
-                  <select
-                    name="hall"
-                    value={form.hall}
-                    onChange={updateForm}
-                    required
-                  >
-                    {HALLS.map((hall) => (
-                      <option key={hall} value={hall}>
-                        {hall} — {hallAvailability.get(hall) ? "متاح" : "محجوز"}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="hall-select-row">
+                    <select
+                      name="hall"
+                      value={form.hall}
+                      onChange={updateForm}
+                      required
+                    >
+                      {HALLS.map((hall) => (
+                        <option key={hall} value={hall}>
+                          {hall} — {hallAvailability.get(hall) ? "متاح" : "محجوز"}
+                        </option>
+                      ))}
+                    </select>
+                    <button type="button" className="hall-picker-button" onClick={() => setShowHallPicker(true)} title="كل القاعات والمدرجات" aria-label="عرض كل القاعات والمدرجات">
+                      <Building2 size={19} />
+                    </button>
+                  </div>
                 </label>
 
                 <label className="form-field">
@@ -1405,6 +1530,15 @@ function App() {
                 </button>
               </footer>
             </form>
+          </section>
+        </div>
+      )}
+
+      {showHallPicker && (
+        <div className="modal-backdrop hall-picker-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowHallPicker(false); }}>
+          <section className="lecture-modal hall-picker-modal" role="dialog" aria-modal="true" aria-labelledby="hall-picker-title" tabIndex="-1" onKeyDown={trapFocus}>
+            <header className="modal-header"><div><h2 id="hall-picker-title">القاعات والمدرجات</h2><p>اختار المدرج المناسب لوقت المحاضرة.</p></div><button className="icon-button" type="button" onClick={() => setShowHallPicker(false)} aria-label="إغلاق"><X size={21} /></button></header>
+            <HallsPanel mode="picker" halls={HALLS} lectures={lectures} now={nowInfo} slot={{ day: form.day, startTime: form.startTime, endTime: form.endTime, excludeId: editingId }} selected={form.hall} onPick={(hall) => { setForm((previous) => ({ ...previous, hall })); setShowHallPicker(false); }} />
           </section>
         </div>
       )}
