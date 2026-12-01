@@ -202,30 +202,106 @@ function buildIcs(lectures, title) {
   return lines.join("\r\n");
 }
 
-function exportScheduleImage(lectures, title) {
-  const rows = SCHEDULE_DAYS.map((day) => ({ day, items: lectures.filter((item) => item.day === day) })).filter((row) => row.items.length);
-  const width = 1000;
-  const rowHeight = 34;
-  const height = 130 + rows.reduce((sum, row) => sum + 46 + row.items.length * rowHeight, 0) + 20;
+async function exportScheduleImage(lectures, title) {
+  // Draws the same timetable grid the student sees on screen (days as rows, hours across).
+  try { if (document.fonts?.load) { await document.fonts.load("bold 16px Cairo"); await document.fonts.load("12px Cairo"); await document.fonts.ready; } } catch (fontError) { /* ignore */ }
+  const font = (size, weight = "") => `${weight} ${size}px Cairo, Tahoma, sans-serif`.trim();
+  const slots = SCHEDULE_SLOTS.length;
+  const startHour = 8;
+  const width = 1500;
+  const labelW = 110;
+  const gridLeft = 20;
+  const gridRight = width - 20;
+  const colW = (gridRight - gridLeft - labelW) / slots;
+  const headerH = 40;
+  const laneH = 84;
+  const titleH = 84;
+  const layoutDay = (items) => {
+    const sorted = [...items].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+    const laneEnds = [];
+    const placed = sorted.map((lecture) => {
+      const start = timeToMinutes(lecture.startTime);
+      let lane = laneEnds.findIndex((end) => end <= start);
+      if (lane === -1) { lane = laneEnds.length; laneEnds.push(0); }
+      laneEnds[lane] = timeToMinutes(lecture.endTime);
+      return { lecture, lane };
+    });
+    return { placed, lanes: Math.max(1, laneEnds.length) };
+  };
+  const days = SCHEDULE_DAYS.map((day) => ({ day, ...layoutDay(lectures.filter((item) => item.day === day)) }));
+  const height = titleH + headerH + days.reduce((sum, d) => sum + d.lanes * laneH + 8, 0) + 24;
   const canvas = document.createElement("canvas");
   canvas.width = width * 2; canvas.height = height * 2;
   const ctx = canvas.getContext("2d");
   ctx.scale(2, 2);
-  ctx.direction = "rtl"; ctx.textAlign = "right";
-  ctx.fillStyle = "#fffaf0"; ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = "#214738"; ctx.fillRect(0, 0, width, 90);
-  ctx.fillStyle = "#fff"; ctx.font = "bold 28px Cairo, Tahoma, sans-serif"; ctx.fillText(title, width - 30, 55);
-  let y = 120;
-  rows.forEach((row) => {
-    ctx.fillStyle = "#39745a"; ctx.fillRect(20, y - 24, width - 40, 34);
-    ctx.fillStyle = "#fff"; ctx.font = "bold 20px Cairo, Tahoma, sans-serif"; ctx.fillText(row.day, width - 34, y);
-    y += 36;
-    row.items.forEach((lecture) => {
-      ctx.fillStyle = "#1f2d27"; ctx.font = "17px Cairo, Tahoma, sans-serif";
-      ctx.fillText(`${formatTime(lecture.startTime)} - ${formatTime(lecture.endTime)}   ${lecture.name}   ${lecture.doctor || ""}   ${lecture.hall}`, width - 34, y);
-      y += rowHeight;
+  ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, width, height);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#214738"; ctx.font = font(28, "bold"); ctx.fillText(title, gridRight, titleH / 2);
+  ctx.textAlign = "center";
+  const top = titleH;
+  const roundRect = (x, y, w, h, r, fill, stroke) => {
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+  };
+  const fit = (text, maxWidth) => {
+    let value = text;
+    if (ctx.measureText(value).width <= maxWidth) return value;
+    while (value.length > 1 && ctx.measureText(`${value}…`).width > maxWidth) value = value.slice(0, -1);
+    return `${value}…`;
+  };
+  const wrap = (text, maxWidth, maxLines) => {
+    const words = String(text).split(/\s+/);
+    const lines = [];
+    let line = "";
+    words.forEach((word) => {
+      const test = line ? `${line} ${word}` : word;
+      if (ctx.measureText(test).width <= maxWidth || !line) line = test; else { lines.push(line); line = word; }
     });
-    y += 10;
+    if (line) lines.push(line);
+    if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = fit(`${lines[maxLines - 1]}…`, maxWidth); }
+    return lines.map((l) => fit(l, maxWidth));
+  };
+  // Header row
+  ctx.fillStyle = "#214738"; ctx.fillRect(gridLeft, top, gridRight - gridLeft, headerH);
+  ctx.fillStyle = "#ffffff"; ctx.font = font(15, "bold");
+  ctx.fillText("اليوم / الوقت", gridRight - labelW / 2, top + headerH / 2);
+  SCHEDULE_SLOTS.slice(0, slots).forEach((slot, index) => {
+    ctx.fillText(formatTime(slot), gridRight - labelW - colW * index - colW / 2, top + headerH / 2);
+  });
+  // Day rows
+  let y = top + headerH;
+  days.forEach((d, dayIndex) => {
+    const rowH = d.lanes * laneH + 8;
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(gridLeft, y, gridRight - gridLeft - labelW, rowH);
+    ctx.fillStyle = "#315c49"; ctx.fillRect(gridRight - labelW, y, labelW, rowH);
+    ctx.fillStyle = "#ffffff"; ctx.font = font(18, "bold");
+    ctx.fillText(d.day, gridRight - labelW / 2, y + rowH / 2);
+    ctx.strokeStyle = "#e1e8e0"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(gridLeft, y + rowH); ctx.lineTo(gridRight, y + rowH); ctx.stroke();
+    d.placed.forEach(({ lecture, lane }, cardIndex) => {
+      const startOffset = Math.max(0, timeToMinutes(lecture.startTime) - startHour * 60);
+      const duration = Math.max(30, timeToMinutes(lecture.endTime) - timeToMinutes(lecture.startTime));
+      const right = gridRight - labelW - (startOffset / 60) * colW - 2;
+      const w = Math.min((duration / 60) * colW - 4, right - gridLeft);
+      const x = right - w;
+      const cy = y + 4 + lane * laneH;
+      const alt = (cardIndex + 1) % 3 === 0;
+      roundRect(x, cy, w, laneH - 8, 9, alt ? "#fdf0df" : "#e6f0e3", alt ? "#f2d8b4" : "#c8ddc4");
+      const cx = x + w / 2;
+      const textW = w - 12;
+      ctx.fillStyle = "#2d5544"; ctx.font = font(14, "bold");
+      const nameLines = wrap(lecture.name, textW, 2);
+      const lineH = 17;
+      const total = nameLines.length + 2;
+      let ty = cy + (laneH - 8) / 2 - ((total - 1) * lineH) / 2 + (nameLines.length > 1 ? -1 : 0);
+      nameLines.forEach((line) => { ctx.fillText(line, cx, ty); ty += lineH; });
+      ctx.fillStyle = "#6f8277"; ctx.font = font(12);
+      ctx.fillText(fit(lecture.doctor || "عضو هيئة التدريس", textW), cx, ty); ty += lineH - 1;
+      ctx.fillText(fit(lecture.hall || "", textW), cx, ty);
+    });
+    y += rowH;
   });
   canvas.toBlob((blob) => blob && downloadBlob(blob, "schedule.png"), "image/png");
 }

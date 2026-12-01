@@ -342,3 +342,28 @@
 .student-search input { background: transparent !important; box-shadow: none !important; border: 0 !important; padding: 4px; }
 .student-schedule-row-label.is-today { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .student-schedule-row-label .today-tag { margin: 0; }
+
+/* Timetable columns: header and lecture track share the same 11 hour columns */
+.student-schedule-grid { grid-template-columns: 88px repeat(11, minmax(0, 1fr)) !important; }
+.student-schedule-track { grid-template-columns: repeat(11, minmax(0, 1fr)); column-gap: 0; padding: 4px 0; }
+.student-schedule-track .student-lecture-card { margin-inline-end: 3px; }
+
+/* One-page PDF: only the timetable, A4 landscape, light colors */
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  html, body, #root, .app-shell, .student-portal, .student-main, .student-card {
+    height: auto !important; min-height: 0 !important; overflow: visible !important;
+    background: #fff !important; box-shadow: none !important;
+  }
+  .student-header, .v3-theme { display: none !important; }
+  .student-results { break-inside: auto !important; page-break-inside: auto !important; margin: 0 !important; }
+  .student-results-heading { padding: 6px 10px !important; }
+  .student-schedule-wrap { padding: 6px !important; }
+  .student-schedule-grid { break-inside: avoid; page-break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .student-schedule-corner, .student-schedule-day, .student-schedule-row-label { min-height: 26px !important; }
+  .student-schedule-row-label { min-height: 0 !important; }
+  .student-schedule-track { min-height: 0 !important; grid-auto-rows: minmax(50px, auto) !important; padding: 2px 0 !important; }
+  .student-lecture-card { min-height: 46px !important; box-shadow: none !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .student-schedule-desktop { display: block !important; }
+  .student-schedule-mobile { display: none !important; }
+}
