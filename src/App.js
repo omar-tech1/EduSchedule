@@ -29,7 +29,7 @@ import {
   UserRound,
   TriangleAlert,
 } from "lucide-react";
-import HallsPanel, { HALL_NAMES } from "./halls";
+import HallsPanel, { HALL_NAMES, hallsForDepartment } from "./halls";
 import "./index.css";
 import "./v3.css";
 
@@ -66,7 +66,6 @@ const DEPARTMENT_STYLE = {
   "موسيقى": { Icon: Music, tone: "tone-violet" },
 };
 
-const HALLS = HALL_NAMES;
 const STUDY_YEARS = ["الأولى", "الثانية", "الثالثة", "الرابعة"];
 const SCHEDULE_DAYS = DAYS.filter((day) => day !== "الجمعة");
 const SCHEDULE_SLOTS = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
@@ -371,6 +370,12 @@ function App() {
   const [adminDepartmentChoice, setAdminDepartmentChoice] = useState("");
   const [adminYearChoice, setAdminYearChoice] = useState("");
   const [showHallPicker, setShowHallPicker] = useState(false);
+  // Two admin types: department head (app_metadata.department, role not admin) = locked to one department;
+  // dean / vice dean (app_metadata.role === "admin") = all four departments.
+  const accountRole = session?.user?.app_metadata?.role;
+  const accountDept = session?.user?.app_metadata?.department || "";
+  const headDepartment = accountRole !== "admin" && DEPARTMENTS.includes(accountDept) ? accountDept : "";
+  const HALLS = hallsForDepartment(headDepartment || adminDepartmentChoice);
   const modalRef = useRef(null);
   const sidebarRef = useRef(null);
 
@@ -386,7 +391,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const scopedDepartment = session?.user?.app_metadata?.department || "";
+    const scopedDepartment = headDepartment;
     if (scopedDepartment) {
       setAdminDepartmentChoice(scopedDepartment);
       setDepartmentFilter(scopedDepartment);
@@ -578,8 +583,7 @@ function App() {
     }
   }
 
-  const accountDepartment = session?.user?.app_metadata?.department || "";
-  const departmentScope = DEPARTMENTS.includes(accountDepartment) ? accountDepartment : "";
+  const departmentScope = headDepartment;
 
   const filteredLectures = lectures
     .filter((lecture) => !departmentScope || lecture.department === departmentScope)
@@ -969,6 +973,10 @@ function App() {
           </button>
         </div>
 
+        <div className="role-badge">
+          {headDepartment ? <><strong>رئيس قسم {headDepartment}</strong><span>بتدير جدول القسم وقاعاته بس</span></> : <><strong>العميد / الوكيل</strong><span>صلاحية على الأقسام الأربعة{adminDepartmentChoice ? ` · الآن: ${adminDepartmentChoice}` : ""}</span></>}
+        </div>
+
         <div className="sidebar-label">القائمة الرئيسية</div>
 
         <nav className="sidebar-nav">
@@ -1003,6 +1011,7 @@ function App() {
             <UserRound size={19} />
             <span>الدكاترة</span>
           </button>
+          {!headDepartment && (
           <button
             className="nav-item"
             onClick={() => {
@@ -1014,6 +1023,13 @@ function App() {
             <Users size={19} />
             <span>تغيير القسم</span>
           </button>
+          )}
+          {headDepartment && (
+          <button className="nav-item" onClick={() => { setAdminYearChoice(""); setMobileMenuOpen(false); }}>
+            <Users size={19} />
+            <span>تغيير الفرقة</span>
+          </button>
+          )}
         </nav>
 
         <div className="sidebar-bottom">

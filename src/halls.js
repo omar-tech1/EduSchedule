@@ -12,13 +12,23 @@ import { Building2, Users, Search, CheckCircle2, CircleAlert, CalendarDays } fro
    ------------------------------------------------------------------ */
 const BENCH = 10;
 const SECTION = 40;
+// `departments`: which departments may use the group. null = shared by every department.
+// The group -> department link lives here (the halls table has no department column).
+// "المعامل" (211, 201) is assigned to تكنولوجيا التعليم: assumption, change it here if wrong.
 export const HALL_GROUPS = [
-  { title: "المدرجات", halls: [["902", 6 * BENCH], ["903", 10 * BENCH], ["905", 6 * BENCH], ["906", 10 * BENCH], ["909", 16 * BENCH]] },
-  { title: "المعامل", halls: [["211", SECTION], ["201", SECTION]] },
-  { title: "القاعات الفنية", halls: [["1س", SECTION], ["2س", SECTION], ["3س", SECTION], ["4س", SECTION], ["خ1", SECTION], ["خ2", SECTION], ["خ3", SECTION], ["خ4", SECTION], ["خ5", SECTION], ["خ6", SECTION], ["ساحة كبيرة بمظلات", null]] },
-  { title: "قاعات الموسيقى", halls: [["406", SECTION], ["309", SECTION], ["438", SECTION]] },
-  { title: "معامل الاقتصاد المنزلي", halls: [["208", SECTION], ["216", SECTION], ["316", SECTION]] },
+  { title: "المدرجات", departments: null, halls: [["902", 6 * BENCH], ["903", 10 * BENCH], ["905", 6 * BENCH], ["906", 10 * BENCH], ["909", 16 * BENCH]] },
+  { title: "المعامل", departments: ["تكنولوجيا التعليم"], halls: [["211", SECTION], ["201", SECTION]] },
+  { title: "القاعات الفنية", departments: ["فنية"], halls: [["1س", SECTION], ["2س", SECTION], ["3س", SECTION], ["4س", SECTION], ["خ1", SECTION], ["خ2", SECTION], ["خ3", SECTION], ["خ4", SECTION], ["خ5", SECTION], ["خ6", SECTION], ["ساحة كبيرة بمظلات", null]] },
+  { title: "قاعات الموسيقى", departments: ["موسيقى"], halls: [["406", SECTION], ["309", SECTION], ["438", SECTION]] },
+  { title: "معامل الاقتصاد المنزلي", departments: ["اقتصاد منزلي"], halls: [["208", SECTION], ["216", SECTION], ["316", SECTION]] },
 ];
+/* Halls a department can use: shared lecture halls + that department's own halls.
+   No department (empty string) = every hall. */
+export function hallsForDepartment(department) {
+  return HALL_GROUPS
+    .filter((g) => !department || !g.departments || g.departments.includes(department))
+    .flatMap((g) => g.halls.map(([name]) => name));
+}
 export const HALL_NAMES = HALL_GROUPS.flatMap((g) => g.halls.map(([name]) => name));
 export const HALL_INFO = Object.fromEntries(HALL_GROUPS.flatMap((g) => g.halls.map(([name, capacity]) => [name, capacity ? { capacity, group: g.title } : { group: g.title }])));
 
