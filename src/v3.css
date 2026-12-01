@@ -549,3 +549,13 @@
 #root .admin-lecture-card.is-now, #root .admin-day-lecture.is-now { outline: 2px solid #c0392b; box-shadow: 0 0 0 3px #c0392b33; }
 #root .admin-extras { margin-top: 18px; }
 @media print { #root .admin-now-next, #root .admin-extras { display: none !important; } }
+
+/* Logout buttons (admin entry card, topbar, sidebar) */
+#root .logout-button { display:inline-flex; align-items:center; gap:7px; height:40px; padding:0 14px; border-radius:12px; border:1px solid var(--bd); background:var(--s1); color:var(--dng); font:inherit; font-weight:700; font-size:13px; cursor:pointer; box-shadow:none; }
+#root .logout-button:hover { background: var(--dngbg); }
+#root .topbar-left .logout-button { margin-inline-end:12px; }
+#root .admin-entry-card .admin-entry-logout { display:flex; margin:22px auto 0; }
+#root .v3-screen .nav-item.nav-logout { color: var(--dng) !important; }
+#root .v3-screen .nav-item.nav-logout:hover { background: var(--dngbg) !important; color: var(--dng) !important; }
+@media (max-width: 700px) { #root .topbar-logout span { display:none; } #root .topbar-logout { padding:0 11px; } }
+@media print { .logout-button, .nav-logout { display: none !important; } }

@@ -28,6 +28,7 @@ import {
   Download,
   UserRound,
   TriangleAlert,
+  LogOut,
 } from "lucide-react";
 import HallsPanel, { HALL_NAMES, hallsForDepartment } from "./halls";
 import "./index.css";
@@ -457,6 +458,14 @@ function App() {
   async function signOut() {
     const { error } = await supabase.auth.signOut();
     if (error) setNotice({ type: "error", message: "تعذر تسجيل الخروج. حاول مرة أخرى." });
+  }
+
+  async function handleLogout() {
+    await signOut();
+    setAdminDepartmentChoice("");
+    setAdminYearChoice("");
+    setActivePage("نظرة عامة");
+    setMobileMenuOpen(false);
   }
 
   async function loadStudentSchedule(event) {
@@ -949,6 +958,7 @@ function App() {
               </button>
             </div>
           )}
+            <button className="logout-button admin-entry-logout" type="button" onClick={handleLogout}><LogOut size={17} /> تسجيل الخروج</button>
         </section>
       </div>
     );
@@ -1031,6 +1041,10 @@ function App() {
             <span>تغيير الفرقة</span>
           </button>
           )}
+          <button className="nav-item nav-logout" type="button" onClick={handleLogout}>
+            <LogOut size={19} />
+            <span>تسجيل الخروج</span>
+          </button>
         </nav>
 
         <div className="sidebar-bottom">
@@ -1069,6 +1083,7 @@ function App() {
 
           <div className="topbar-left">
             {themeButton}
+            <button className="logout-button topbar-logout" type="button" onClick={handleLogout} title="تسجيل الخروج"><LogOut size={17} /><span>تسجيل الخروج</span></button>
             <div className="user-avatar">م</div>
             <div className="user-info">
               <strong>مسؤول النظام</strong>
