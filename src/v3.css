@@ -367,3 +367,97 @@
   .student-schedule-desktop { display: block !important; }
   .student-schedule-mobile { display: none !important; }
 }
+
+/* =========================================================================
+   Admin additions: dashboard extras, department icons, halls page,
+   doctors page, hall picker. Visual only.
+   ========================================================================= */
+
+/* "EduSchedule" in the admin welcome title uses the main green */
+.app-shell:not(.student-portal) .welcome-section h2 span { color: #39745a; }
+
+/* department picker: one coloured icon tile per department */
+#root .admin-entry-department.tone-blue span { color: #2f6f9a !important; background: #dcebf5 !important; }
+#root .admin-entry-department.tone-orange span { color: #b9742a !important; background: #f8e8d2 !important; }
+#root .admin-entry-department.tone-rose span { color: #b0526a !important; background: #f6dde4 !important; }
+#root .admin-entry-department.tone-violet span { color: #7a5aa6 !important; background: #e8e0f3 !important; }
+#root .admin-entry-department[class*="tone-"]:hover span { color: #39745a !important; background: #fff !important; }
+
+/* dashboard extras */
+.dash-extra { display: grid; gap: 16px; margin-top: 18px; }
+.dash-conflicts { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; color: #8c2f2f; background: #fbeaea; border: 1px solid #e4b4b4; border-radius: 14px; }
+.dash-conflicts ul { margin: 6px 0 0; padding-inline-start: 18px; font-size: 13px; }
+.dash-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.dash-quick button { display: flex; align-items: center; gap: 10px; justify-content: center; padding: 16px 12px; color: #2f5545; background: #fffdf8; border: 1px solid #d7e2d8; border-radius: 14px; cursor: pointer; font: inherit; transition: .2s ease; }
+.dash-quick button:hover { color: #fff; background: #39745a; border-color: #39745a; transform: translateY(-2px); }
+.dash-columns { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; }
+.dash-card { padding: 18px; background: #fffdf8; border: 1px solid #d7e2d8; border-radius: 16px; }
+.dash-card h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; color: #214738; font-size: 16px; }
+.dash-list, .dash-halls { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dash-list li { display: grid; grid-template-columns: 120px 1fr; gap: 10px; padding: 10px 12px; background: #f5faf3; border-radius: 12px; }
+.dash-list li.is-now { background: #e1f2e9; box-shadow: inset 0 0 0 1px #39745a; }
+.dash-list time { color: #39745a; font-size: 12px; font-weight: 700; }
+.dash-list strong, .dash-list span { display: block; }
+.dash-list span { color: #70867a; font-size: 12px; }
+.dash-halls li { display: flex; justify-content: space-between; padding: 10px 12px; color: #2f5545; background: #f5faf3; border-radius: 12px; }
+.dash-halls li span { padding: 2px 10px; font-size: 12px; font-weight: 700; border-radius: 999px; }
+.dash-halls li.free span { color: #1f6b43; background: #d9efe1; }
+.dash-halls li.busy span { color: #9a3d33; background: #f6dcd8; }
+.dash-empty { color: #70867a; }
+.dash-link { margin-top: 12px; padding: 0; color: #39745a; background: none; border: 0; cursor: pointer; font: inherit; font-weight: 700; }
+
+/* halls panel (page + picker) */
+.halls-panel { display: grid; gap: 14px; padding: 4px 2px; }
+.lecture-modal .halls-panel { padding: 18px 22px 24px; }
+.hall-picker-modal { width: min(100%, 900px); }
+.hall-picker-backdrop { z-index: 110; }
+.halls-counters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.halls-counters div { padding: 12px; text-align: center; background: #f5faf3; border: 1px solid #d7e2d8; border-radius: 14px; }
+.halls-counters strong { display: block; color: #214738; font-size: 24px; }
+.halls-counters span { color: #70867a; font-size: 12px; }
+.halls-counters .is-free strong { color: #1f6b43; }
+.halls-counters .is-busy strong { color: #9a3d33; }
+.halls-slot-note, .halls-placeholder-note { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 12px; color: #2f5545; font-size: 12px; background: #eaf3e8; border-radius: 10px; }
+.halls-placeholder-note { color: #8a6a1d; background: #fbf3dc; }
+.halls-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.halls-search { display: flex; align-items: center; gap: 8px; min-width: 220px; padding: 8px 12px; background: #fff; border: 1px solid #d7e2d8; border-radius: 12px; color: #70867a; }
+.halls-search input { flex: 1; border: 0; outline: 0; background: none; font: inherit; color: inherit; }
+.halls-chips { display: flex; gap: 6px; }
+.halls-chips button { padding: 7px 14px; color: #2f5545; background: #f5faf3; border: 1px solid #d2e2d2; border-radius: 999px; cursor: pointer; font: inherit; font-size: 13px; }
+.halls-chips button.active { color: #fff; background: #39745a; border-color: #39745a; }
+.halls-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.hall-card { display: grid; gap: 10px; align-content: start; padding: 16px; background: #fffdf8; border: 1px solid #d7e2d8; border-radius: 16px; }
+.hall-card.selected { box-shadow: 0 0 0 2px #39745a; }
+.hall-card header, .doctor-card header { display: flex; align-items: center; gap: 10px; }
+.hall-card h3, .doctor-card h3 { flex: 1; margin: 0; color: #214738; font-size: 17px; }
+.hall-icon { display: grid; place-items: center; width: 40px; height: 40px; color: #39745a; background: #dcecdf; border-radius: 12px; }
+.hall-pill { padding: 3px 10px; font-size: 12px; font-style: normal; font-weight: 700; border-radius: 999px; }
+.hall-pill.free { color: #1f6b43; background: #d9efe1; }
+.hall-pill.busy { color: #9a3d33; background: #f6dcd8; }
+.hall-meta { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; color: #70867a; font-size: 13px; }
+.hall-meta li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.hall-meta strong { color: #2f5545; }
+.hall-now { margin: 0; color: #2f5545; font-size: 13px; }
+.hall-card footer { display: flex; gap: 8px; flex-wrap: wrap; }
+.hall-weekly { margin: 0; padding-inline-start: 18px; color: #2f5545; font-size: 12px; line-height: 1.8; }
+.halls-empty { color: #70867a; }
+.hall-select-row { display: flex; gap: 8px; align-items: stretch; }
+.hall-select-row select { flex: 1; min-width: 0; }
+.hall-picker-button { display: grid; place-items: center; width: 46px; color: #fff; background: #39745a; border: 0; border-radius: 12px; cursor: pointer; }
+.hall-picker-button:hover { background: #2b5c47; }
+
+/* doctors page */
+.doctors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.doctor-card { padding: 16px; background: #fffdf8; border: 1px solid #d7e2d8; border-radius: 16px; }
+.doctor-card p { margin: 8px 0; color: #70867a; font-size: 13px; }
+.doctor-card ul { margin: 0; padding-inline-start: 18px; color: #2f5545; font-size: 12px; line-height: 1.8; }
+
+@media (max-width: 760px) {
+  .dash-quick, .halls-counters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-columns { grid-template-columns: 1fr; }
+  .dash-list li { grid-template-columns: 1fr; }
+}
+.halls-page .section-heading p::after, .doctors-page .section-heading p::after { content: none !important; }
+
+.halls-group { display: grid; gap: 10px; }
+.halls-group-title { margin: 6px 0 0; font-size: 15px; color: #2f5545; }
