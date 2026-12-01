@@ -461,3 +461,47 @@
 
 .halls-group { display: grid; gap: 10px; }
 .halls-group-title { margin: 6px 0 0; font-size: 15px; color: #2f5545; }
+
+/* Role badge in the admin sidebar */
+.role-badge { margin: 0 14px 14px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22); color: #fff; display: flex; flex-direction: column; gap: 2px; text-align: right; }
+.role-badge strong { font-size: 14px; color: #fff; }
+.role-badge span { font-size: 12px; color: rgba(255, 255, 255, 0.78); }
+
+/* =========================================================================
+   Theme fix: the admin panel follows the same light/dark toggle as the
+   welcome screen and the student portal. Components below used fixed light
+   colours; they now read the theme variables.
+   ========================================================================= */
+#root .v3-screen .app-shell, #root .v3-screen.app-shell { color: var(--tx); }
+#root .v3-screen .main-content, #root .v3-screen .page-content { background: transparent !important; color: var(--tx); }
+#root .v3-screen .dash-card, #root .v3-screen .hall-card, #root .v3-screen .doctor-card, #root .v3-screen .dash-quick button {
+  background: var(--s1) !important; border-color: var(--bd) !important; color: var(--tx) !important;
+}
+#root .v3-screen .dash-quick button:hover { background: var(--pr) !important; border-color: var(--pr) !important; color: var(--onp) !important; }
+#root .v3-screen .dash-card h3, #root .v3-screen .hall-card h3, #root .v3-screen .doctor-card h3,
+#root .v3-screen .halls-counters strong, #root .v3-screen .halls-group-title, #root .v3-screen .hall-meta strong,
+#root .v3-screen .hall-now, #root .v3-screen .hall-weekly, #root .v3-screen .doctor-card ul, #root .v3-screen .dash-halls li { color: var(--tx) !important; }
+#root .v3-screen .dash-list li, #root .v3-screen .dash-halls li, #root .v3-screen .halls-counters div, #root .v3-screen .halls-chips button {
+  background: var(--s2) !important; border-color: var(--bd) !important;
+}
+#root .v3-screen .dash-list li.is-now { background: var(--okbg) !important; box-shadow: inset 0 0 0 1px var(--pr); }
+#root .v3-screen .dash-list time, #root .v3-screen .dash-link { color: var(--pr) !important; }
+#root .v3-screen .dash-list span, #root .v3-screen .dash-empty, #root .v3-screen .halls-empty, #root .v3-screen .hall-meta,
+#root .v3-screen .halls-counters span, #root .v3-screen .doctor-card p, #root .v3-screen .halls-search { color: var(--mu) !important; }
+#root .v3-screen .halls-chips button { color: var(--tx) !important; }
+#root .v3-screen .halls-chips button.active { background: var(--pr) !important; border-color: var(--pr) !important; color: var(--onp) !important; }
+#root .v3-screen .halls-search { background: var(--s2) !important; border-color: var(--bd) !important; }
+#root .v3-screen .halls-slot-note { background: var(--okbg) !important; color: var(--tx) !important; }
+#root .v3-screen .halls-placeholder-note { background: rgba(242,162,12,.14) !important; color: var(--ac) !important; }
+#root .v3-screen .hall-card.selected { box-shadow: 0 0 0 2px var(--pr); }
+#root .v3-screen .hall-icon { background: var(--okbg) !important; color: var(--pr) !important; }
+#root .v3-screen .hall-picker-button { background: var(--pr) !important; color: var(--onp) !important; }
+#root .v3-screen .dash-halls li.free span, #root .v3-screen .hall-pill.free, #root .v3-screen .halls-counters .is-free strong { background: var(--okbg) !important; color: var(--pr) !important; }
+#root .v3-screen .halls-counters .is-free strong { background: transparent !important; }
+#root .v3-screen .dash-halls li.busy span, #root .v3-screen .hall-pill.busy { background: var(--dngbg) !important; color: var(--dng) !important; }
+#root .v3-screen .halls-counters .is-busy strong { color: var(--dng) !important; }
+#root .v3-screen .dash-conflicts { background: var(--dngbg) !important; color: var(--dng) !important; border-color: color-mix(in srgb, var(--dng) 35%, transparent) !important; }
+#root .v3-screen .student-extras > div, #root .v3-screen .student-now-next > div { background: var(--s2) !important; color: var(--tx); }
+#root .v3-screen .student-search { background: var(--s2) !important; border-color: var(--bd) !important; }
+#root .v3-screen .student-now-next small { color: var(--pr) !important; }
+#root .v3-screen.dark-mode .student-schedule-row-label.is-today, #root .v3-screen.dark-mode .student-day-card.is-today > header { background: var(--pr); color: var(--onp); }
