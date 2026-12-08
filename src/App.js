@@ -334,6 +334,297 @@ function getSafeErrorMessage(error, action) {
   return `تعذر ${action}. حاول مرة أخرى.`;
 }
 
+/* ---------- Loading states ---------- */
+/* Placeholder blocks are sized to the elements they stand in for, so the
+   layout does not move when the real content lands. Colours come from the
+   theme, so light and dark mode both work without extra rules. */
+
+function Spinner({ size = 18 }) {
+  return <span className="btn-spinner" style={{ width: size, height: size }} aria-hidden="true" />;
+}
+
+function Sk({ w, h, style, className = "" }) {
+  const box = { ...style };
+  if (w !== undefined) box.width = typeof w === "number" ? `${w}px` : w;
+  if (h !== undefined) box.height = typeof h === "number" ? `${h}px` : h;
+  return <span className={`sk ${className}`} style={box} aria-hidden="true" />;
+}
+
+/* Welcome screen shape, shown while the session is checked. */
+function BootSkeleton({ darkMode }) {
+  return (
+    <div className={`welcome-screen welcome-v3 is-booting ${darkMode ? "dark-mode" : ""}`} dir="rtl"
+      style={{ "--cover": `url(${process.env.PUBLIC_URL}/college-cover.webp)` }}>
+      <main className="welcome-panel" aria-busy="true">
+        <header className="welcome-brand">
+          <img src={`${process.env.PUBLIC_URL}/college-logo.jpg`} alt="" />
+          <div>
+            <strong>EduSchedule</strong>
+            <span>كلية التربية النوعية</span>
+          </div>
+        </header>
+        <div className="welcome-intro">
+          <Sk w={172} h={33} style={{ borderRadius: 999 }} />
+          <Sk w="88%" h={100} style={{ marginTop: 20, borderRadius: 12 }} />
+          <Sk w="94%" h={30} style={{ marginTop: 14 }} />
+          <Sk w="72%" h={30} style={{ marginTop: 1 }} />
+        </div>
+        <div className="entry-cards">
+          {[0, 1].map((i) => (
+            <div className="entry-card" key={i}>
+              <Sk w={48} h={48} style={{ borderRadius: 14 }} />
+              <Sk w="46%" h={20} style={{ marginTop: 10 }} />
+              <Sk w="76%" h={14} style={{ marginTop: 10 }} />
+              <Sk w="34%" h={15} style={{ marginTop: 30 }} />
+            </div>
+          ))}
+        </div>
+        <div className="welcome-stats">
+          {[0, 1, 2].map((i) => (
+            <div key={i}>
+              <Sk w={46} h={29} style={{ marginInline: "auto" }} />
+              <Sk w={64} h={13} style={{ marginTop: 8, marginInline: "auto" }} />
+            </div>
+          ))}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+/* Student portal: the timetable card the visitor is waiting for. */
+function StudentResultsSkeleton() {
+  return (
+    <section className="student-results" aria-busy="true">
+      <div className="student-results-heading">
+        <div>
+          <Sk w={240} h={15} />
+          <Sk w={66} h={11} style={{ marginTop: 9 }} />
+        </div>
+      </div>
+      <div className="student-tools">
+        <div className="student-search"><Sk w="100%" h={15} /></div>
+        <div className="student-now-next">
+          <div className="now-card"><Sk w={40} h={10} /><Sk w="70%" h={15} style={{ marginTop: 8 }} /><Sk w="48%" h={10} style={{ marginTop: 7 }} /></div>
+          <div className="next-card"><Sk w={40} h={10} /><Sk w="58%" h={15} style={{ marginTop: 8 }} /><Sk w="44%" h={10} style={{ marginTop: 7 }} /></div>
+        </div>
+      </div>
+      <div className="student-schedule-wrap">
+        <div className="student-schedule-desktop">
+          <div className="student-schedule-grid">
+            <div className="student-schedule-corner">اليوم / الوقت</div>
+            {SCHEDULE_SLOTS.map((slot) => <div className="student-schedule-day" key={slot}>{formatTime(slot)}</div>)}
+            {SCHEDULE_DAYS.map((day) => (
+              <Fragment key={day}>
+                <div className="student-schedule-day student-schedule-row-label">{day}</div>
+                <div className="student-schedule-track">
+                  <Sk className="sk-lecture" style={{ gridColumn: "2 / span 2" }} />
+                  <Sk className="sk-lecture" style={{ gridColumn: "8 / span 2" }} />
+                </div>
+              </Fragment>
+            ))}
+          </div>
+        </div>
+        <div className="student-schedule-mobile">
+          {SCHEDULE_DAYS.map((day) => (
+            <article className="student-day-card" key={day}>
+              <header>{day}</header>
+              <div className="student-day-list">
+                {[0, 1].map((i) => (
+                  <div className="student-day-lecture" key={i}>
+                    <Sk w={94} h={12} />
+                    <div><Sk w="56%" h={12} /><Sk w="38%" h={10} style={{ marginTop: 7 }} /></div>
+                  </div>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+        <section className="student-extras">
+          <div className="free-rooms">
+            <h4>القاعات الفاضية دلوقتي</h4>
+            <ul>{[0, 1, 2].map((i) => <li key={i}><Sk w={62} h={11} /><Sk w={38} h={11} /></li>)}</ul>
+          </div>
+          <div className="doctor-schedule">
+            <h4>جدول دكتور</h4>
+            <Sk w="100%" h={40} style={{ marginTop: 4 }} />
+          </div>
+        </section>
+      </div>
+    </section>
+  );
+}
+
+/* Admin dashboard: the four stat cards. */
+function StatsSkeleton() {
+  const tiles = [
+    { tone: "purple", Icon: CalendarDays },
+    { tone: "blue", Icon: GraduationCap },
+    { tone: "green", Icon: MapPin },
+    { tone: "orange", Icon: Users },
+  ];
+  return (
+    <section className="stats-grid" aria-busy="true">
+      {tiles.map(({ tone, Icon }, index) => (
+        <article className="stat-card" key={index}>
+          <div className={`stat-icon ${tone}`}><Icon size={23} /></div>
+          <div className="stat-text" style={{ flex: 1 }}>
+            <Sk w="72%" h={20} />
+            <Sk w="45%" h={40} style={{ margin: "3px 0" }} />
+            <Sk w="80%" h={15} />
+          </div>
+        </article>
+      ))}
+    </section>
+  );
+}
+
+/* Admin dashboard: today's lectures and the hall board. */
+function DashColumnsSkeleton({ nowDay, halls }) {
+  return (
+    <div className="dash-columns" aria-busy="true">
+      <section className="dash-card">
+        <h3><Clock size={18} /> محاضرات النهارده ({nowDay})</h3>
+        <ul className="dash-list">
+          {[0, 1, 2].map((i) => (
+            <li key={i}>
+              <Sk w={78} h={12} />
+              <div><Sk w="55%" h={13} /><Sk w="74%" h={11} style={{ marginTop: 7 }} /></div>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="dash-card">
+        <h3><Building2 size={18} /> حالة المدرجات الآن</h3>
+        <ul className="dash-halls">
+          {halls.map((hall) => (
+            <li key={hall}>{hall}<Sk w={52} h={18} style={{ borderRadius: 999 }} /></li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+/* Admin timetable: the grid itself, with its real day and hour labels. */
+function ScheduleSkeleton({ halls }) {
+  return (
+    <>
+      <div className="student-tools admin-now-next" aria-busy="true">
+        <div className="student-now-next">
+          <div className="now-card"><Sk w={40} h={10} /><Sk w="70%" h={15} style={{ marginTop: 8 }} /><Sk w="48%" h={10} style={{ marginTop: 7 }} /></div>
+          <div className="next-card"><Sk w={40} h={10} /><Sk w="58%" h={15} style={{ marginTop: 8 }} /><Sk w="44%" h={10} style={{ marginTop: 7 }} /></div>
+        </div>
+      </div>
+      <div className="admin-schedule-view">
+        <div className="admin-schedule-desktop">
+          <div className="admin-schedule-grid">
+            <div className="admin-schedule-corner">اليوم / الوقت</div>
+            {SCHEDULE_SLOTS.map((slot) => <div className="admin-schedule-header" key={slot}>{formatTime(slot)}</div>)}
+            {SCHEDULE_DAYS.map((day) => (
+              <Fragment key={day}>
+                <div className="admin-schedule-day-label">{day}</div>
+                {SCHEDULE_SLOTS.map((slot) => (
+                  <div className="admin-schedule-cell" key={day + slot}>
+                    {(slot === "09:00" || slot === "13:00") && <Sk className="sk-lecture-admin" />}
+                  </div>
+                ))}
+              </Fragment>
+            ))}
+          </div>
+        </div>
+        <div className="admin-schedule-mobile">
+          {SCHEDULE_DAYS.map((day) => (
+            <article className="admin-day-card" key={day}>
+              <header>{day}</header>
+              <div className="admin-day-list">
+                {[0, 1].map((i) => (
+                  <div className="admin-day-lecture" key={i}>
+                    <Sk w={94} h={12} />
+                    <div><Sk w="56%" h={12} /><Sk w="38%" h={10} style={{ marginTop: 7 }} /></div>
+                  </div>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+      <section className="student-extras admin-extras" aria-busy="true">
+        <div className="free-rooms">
+          <h4>القاعات الفاضية دلوقتي</h4>
+          <ul>{halls.map((hall) => <li key={hall}>{hall}<Sk w={52} h={11} /></li>)}</ul>
+        </div>
+        <div className="doctor-schedule">
+          <h4>جدول دكتور</h4>
+          <Sk w="100%" h={40} style={{ marginTop: 4 }} />
+        </div>
+      </section>
+      <footer className="table-footer">
+        <Sk w={140} h={12} />
+        <Sk w={170} h={12} />
+      </footer>
+    </>
+  );
+}
+
+/* Halls page: counters and the hall cards. */
+function HallsSkeleton({ halls }) {
+  return (
+    <div className="halls-panel" aria-busy="true">
+      <div className="halls-counters">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i}>
+            <Sk w={44} h={26} style={{ marginInline: "auto" }} />
+            <Sk w={76} h={11} style={{ marginTop: 7, marginInline: "auto" }} />
+          </div>
+        ))}
+      </div>
+      <div className="halls-tools">
+        <div className="halls-search"><Sk w="100%" h={15} /></div>
+      </div>
+      <section className="halls-group">
+        <h4 className="halls-group-title"><Sk w={90} h={14} /></h4>
+        <div className="halls-grid">
+          {halls.map((hall) => (
+            <article className="hall-card" key={hall}>
+              <header>
+                <span className="hall-icon"><Building2 size={22} /></span>
+                <div style={{ flex: 1 }}><Sk w={56} h={17} /></div>
+                <Sk w={72} h={20} style={{ borderRadius: 999 }} />
+              </header>
+              <Sk w="52%" h={13} />
+              <Sk w="82%" h={13} />
+              <div style={{ display: "flex", gap: 8 }}>
+                <Sk w={152} h={34} style={{ borderRadius: 10 }} />
+                <Sk w={96} h={34} style={{ borderRadius: 10 }} />
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/* Doctors page: one card per member of staff. */
+function DoctorsSkeleton() {
+  return (
+    <div className="doctors-grid" aria-busy="true">
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <article className="doctor-card" key={i}>
+          <header>
+            <span className="hall-icon"><UserRound size={20} /></span>
+            <div style={{ flex: 1 }}><Sk w="52%" h={17} /></div>
+            <Sk w={74} h={20} style={{ borderRadius: 999 }} />
+          </header>
+          <Sk w="46%" h={13} style={{ margin: "10px 0 0" }} />
+          {[0, 1, 2, 3, 4].map((j) => <Sk key={j} w={`${72 - j * 9}%`} h={12} style={{ marginTop: 8 }} />)}
+        </article>
+      ))}
+    </div>
+  );
+}
+
 function App() {
   const [lectures, setLectures] = useState([]);
   const [session, setSession] = useState(null);
@@ -371,6 +662,8 @@ function App() {
   const [adminDepartmentChoice, setAdminDepartmentChoice] = useState("");
   const [adminYearChoice, setAdminYearChoice] = useState("");
   const [showHallPicker, setShowHallPicker] = useState(false);
+  const [formBusy, setFormBusy] = useState(false);
+  const [deleteBusy, setDeleteBusy] = useState(false);
   // Two admin types: department head (app_metadata.department, role not admin) = locked to one department;
   // dean / vice dean (app_metadata.role === "admin") = all four departments.
   const accountRole = session?.user?.app_metadata?.role;
@@ -551,6 +844,7 @@ function App() {
       return;
     }
 
+    setFormBusy(true);
     try {
       const scoped = session?.user?.app_metadata?.department;
       const payload = await toDbLecture(scoped && session.user.app_metadata.role !== "admin" ? { ...form, department: scoped } : form);
@@ -562,6 +856,8 @@ function App() {
       closeForm();
     } catch (error) {
       setNotice({ type: "error", message: getSafeErrorMessage(error, "حفظ المحاضرة") });
+    } finally {
+      setFormBusy(false);
     }
   }
 
@@ -574,6 +870,7 @@ function App() {
   async function confirmDeleteLecture() {
     const lecture = lectureToDelete;
     if (!lecture) return;
+    setDeleteBusy(true);
     try {
       const { error } = await supabase.from("lectures").delete().eq("id", lecture.id);
       if (error) throw error;
@@ -589,6 +886,8 @@ function App() {
         type: "error",
         message: "تعذر حذف المحاضرة. تأكد من صلاحيات الحساب ثم حاول مرة أخرى.",
       });
+    } finally {
+      setDeleteBusy(false);
     }
   }
 
@@ -701,6 +1000,7 @@ function App() {
       return;
     }
 
+    setFormBusy(true);
     try {
       const scoped = session?.user?.app_metadata?.department;
       const payload = await toDbLecture(scoped && session.user.app_metadata.role !== "admin" ? { ...form, department: scoped } : form);
@@ -712,6 +1012,8 @@ function App() {
       closeForm();
     } catch (error) {
       setNotice({ type: "error", message: getSafeErrorMessage(error, "تعديل المحاضرة") });
+    } finally {
+      setFormBusy(false);
     }
   }
 
@@ -756,7 +1058,7 @@ function App() {
   );
 
   if (dataLoading && !session) {
-    return <div className={`app-shell v3-screen ${darkMode ? "dark-mode" : ""}`} dir="rtl"><main className="main-content"><h2>جارٍ الاتصال بقاعدة البيانات...</h2></main></div>;
+    return <BootSkeleton darkMode={darkMode} />;
   }
 
   if (!session && showStudentPortal) {
@@ -768,9 +1070,10 @@ function App() {
             <form className="student-select-form" onSubmit={loadStudentSchedule}>
               <label className="form-field"><span>القسم</span><select value={studentDepartment} onChange={(e) => { setStudentDepartment(e.target.value); setStudentSearched(false); }}>{DEPARTMENTS.map((department) => <option key={department} value={department}>{department}</option>)}</select></label>
               <label className="form-field"><span>الفرقة الدراسية</span><select value={studentYear} onChange={(e) => { setStudentYear(e.target.value); setStudentSearched(false); }}>{STUDY_YEARS.map((year) => <option key={year} value={year}>الفرقة {year}</option>)}</select></label>
-              <button className="primary-button student-submit" type="submit" disabled={studentLoading}><CalendarDays size={18} />{studentLoading ? "جارٍ تحميل الجدول..." : "عرض الجدول"}</button>
+              <button className="primary-button student-submit" type="submit" disabled={studentLoading} aria-busy={studentLoading || undefined}>{studentLoading ? <Spinner size={18} /> : <CalendarDays size={18} />}{studentLoading ? "جارٍ تحميل الجدول..." : "عرض الجدول"}</button>
             </form>
             {studentError && <div className="notice error" role="alert">{studentError}</div>}
+            {studentSearched && studentLoading && <StudentResultsSkeleton />}
             {studentSearched && !studentLoading && !studentError && <section className="student-results"><div className="student-results-heading"><div><h3>جدول {studentDepartment} — الفرقة {studentYear}</h3><span>{studentLectures.length} محاضرة</span></div>{studentLectures.length > 0 && <div className="student-export-buttons">
                 <button className="primary-button student-print-button" type="button" onClick={() => window.print()}><Printer size={17} /> PDF / طباعة</button>
                 <button className="primary-button student-print-button" type="button" onClick={() => exportScheduleImage(studentLectures, `جدول ${studentDepartment} - الفرقة ${studentYear}`)}>حفظ كصورة</button>
@@ -912,7 +1215,7 @@ function App() {
             {notice && <p className="welcome-error" role="alert">{notice.message}</p>}
             <label className="welcome-field"><span>البريد الإلكتروني</span><input type="email" required autoComplete="username" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} placeholder="admin@university.edu" /></label>
             <label className="welcome-field"><span>كلمة المرور</span><input type="password" required autoComplete="current-password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} placeholder="••••••••" /></label>
-            <button type="submit" disabled={authBusy} className="welcome-submit">{authBusy ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}</button>
+            <button type="submit" disabled={authBusy} aria-busy={authBusy || undefined} className="welcome-submit">{authBusy && <Spinner size={16} />}{authBusy ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}</button>
             <p className="welcome-note">يجب إنشاء حساب المدير من لوحة Supabase أولًا.</p>
             <button type="button" className="welcome-login-close" onClick={() => setShowAdminLogin(false)}>العودة لاختيار الدخول</button>
           </form>}
@@ -1140,7 +1443,8 @@ function App() {
             </button>
           </section>
 
-          {(activePage === "نظرة عامة" || activePage === "المحاضرات") && <section className="stats-grid">
+          {dataLoading && (activePage === "نظرة عامة" || activePage === "المحاضرات") && <StatsSkeleton />}
+          {!dataLoading && (activePage === "نظرة عامة" || activePage === "المحاضرات") && <section className="stats-grid">
             <article className="stat-card">
               <div className="stat-icon purple">
                 <CalendarDays size={23} />
@@ -1190,7 +1494,7 @@ function App() {
 
           {activePage === "نظرة عامة" && (
             <section className="dash-extra">
-              {conflicts.length > 0 && (
+              {!dataLoading && conflicts.length > 0 && (
                 <div className="dash-conflicts" role="alert">
                   <TriangleAlert size={20} />
                   <div>
@@ -1205,7 +1509,7 @@ function App() {
                 <button type="button" onClick={exportLectures}><Download size={20} /><strong>تصدير CSV</strong></button>
                 <button type="button" onClick={() => setActivePage("القاعات والمدرجات")}><Building2 size={20} /><strong>القاعات والمدرجات</strong></button>
               </div>
-              <div className="dash-columns">
+              {dataLoading ? <DashColumnsSkeleton nowDay={nowInfo.day} halls={HALLS} /> : <div className="dash-columns">
                 <section className="dash-card">
                   <h3><Clock size={18} /> محاضرات النهارده ({nowInfo.day})</h3>
                   {todayLectures.length ? <ul className="dash-list">
@@ -1226,21 +1530,21 @@ function App() {
                   </ul>
                   <button type="button" className="dash-link" onClick={() => setActivePage("القاعات والمدرجات")}>كل التفاصيل</button>
                 </section>
-              </div>
+              </div>}
             </section>
           )}
 
           {activePage === "القاعات والمدرجات" && (
             <section className="schedule-section halls-page">
               <div className="section-heading"><div><h2><Building2 size={21} /> القاعات والمدرجات</h2><p>الحالة الحالية لكل قاعة، محسوبة من المحاضرات المسجلة.</p></div></div>
-              <HallsPanel halls={HALLS} lectures={lectures} now={nowInfo} />
+              {dataLoading ? <HallsSkeleton halls={HALLS} /> : <HallsPanel halls={HALLS} lectures={lectures} now={nowInfo} />}
             </section>
           )}
 
           {activePage === "الدكاترة" && (
             <section className="schedule-section doctors-page">
               <div className="section-heading"><div><h2><UserRound size={21} /> الدكاترة</h2><p>أعضاء هيئة التدريس ومحاضراتهم، محسوبة من المحاضرات المسجلة.</p></div></div>
-              {doctorRows.length ? <div className="doctors-grid">
+              {dataLoading ? <DoctorsSkeleton /> : doctorRows.length ? <div className="doctors-grid">
                 {doctorRows.map((d) => <article key={d.name} className="doctor-card">
                   <header><span className="hall-icon"><UserRound size={20} /></span><h3>{d.name}</h3><em className={`hall-pill ${d.busyNow ? "busy" : "free"}`}>{d.busyNow ? "في محاضرة الآن" : "متاح الآن"}</em></header>
                   <p>{d.items.length} محاضرة في الأسبوع</p>
@@ -1265,6 +1569,7 @@ function App() {
               <div className="heading-actions">
                 <button
                   className="secondary-button"
+                  disabled={dataLoading}
                   onClick={() => window.print()}
                 >
                   <Printer size={17} />
@@ -1273,18 +1578,19 @@ function App() {
 
                 <button
                   className="secondary-button"
+                  disabled={dataLoading}
                   onClick={exportLectures}
                 >
                   <FileSpreadsheet size={17} />
                   تصدير CSV
                 </button>
 
-                {filteredLectures.length > 0 && <>
-                  <button className="secondary-button" onClick={() => exportScheduleImage(filteredLectures, scheduleTitle)}>
+                {(dataLoading || filteredLectures.length > 0) && <>
+                  <button className="secondary-button" disabled={dataLoading} onClick={() => exportScheduleImage(filteredLectures, scheduleTitle)}>
                     <Download size={17} />
                     حفظ كصورة
                   </button>
-                  <button className="secondary-button" onClick={() => downloadBlob(new Blob([buildIcs(filteredLectures, scheduleTitle)], { type: "text/calendar;charset=utf-8" }), "schedule.ics")}>
+                  <button className="secondary-button" disabled={dataLoading} onClick={() => downloadBlob(new Blob([buildIcs(filteredLectures, scheduleTitle)], { type: "text/calendar;charset=utf-8" }), "schedule.ics")}>
                     <CalendarDays size={17} />
                     إضافة للتقويم
                   </button>
@@ -1340,7 +1646,11 @@ function App() {
               </select>
             </div>
 
-            {filteredLectures.length > 0 && (() => {
+            {dataLoading ? (
+              <ScheduleSkeleton halls={HALLS} />
+            ) : (
+              <>
+{filteredLectures.length > 0 && (() => {
               const current = filteredLectures.find((l) => getLectureStatus(l, nowInfo) === "now");
               const next = findNextLecture(filteredLectures, nowInfo);
               return <div className="student-tools admin-now-next"><div className="student-now-next">
@@ -1431,6 +1741,8 @@ function App() {
                 البيانات محفوظة على هذا الجهاز
               </span>
             </footer>
+              </>
+            )}
           </section>)}
         </section>
       </main>
@@ -1439,7 +1751,7 @@ function App() {
         <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setLectureToDelete(null); }}>
           <section className="lecture-modal confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title" tabIndex="-1" onKeyDown={trapFocus} ref={modalRef}>
             <header className="modal-header"><div><h2 id="delete-title">تأكيد حذف المحاضرة</h2><p>هل تريد حذف «{lectureToDelete.name}» نهائيًا؟</p></div><button className="icon-button" type="button" onClick={() => setLectureToDelete(null)} aria-label="إغلاق نافذة التأكيد"><X size={21} /></button></header>
-            <footer className="modal-actions"><button type="button" className="secondary-button" onClick={() => setLectureToDelete(null)}>إلغاء</button><button type="button" className="primary-button delete-action" onClick={confirmDeleteLecture}><Trash2 size={18} />حذف المحاضرة</button></footer>
+            <footer className="modal-actions"><button type="button" className="secondary-button" onClick={() => setLectureToDelete(null)}>إلغاء</button><button type="button" className="primary-button delete-action" onClick={confirmDeleteLecture} disabled={deleteBusy} aria-busy={deleteBusy || undefined}>{deleteBusy ? <Spinner size={18} /> : <Trash2 size={18} />}حذف المحاضرة</button></footer>
           </section>
         </div>
       )}
@@ -1593,8 +1905,8 @@ function App() {
                   إلغاء
                 </button>
 
-                <button type="submit" className="primary-button">
-                  <CheckCircle2 size={18} />
+                <button type="submit" className="primary-button" disabled={formBusy} aria-busy={formBusy || undefined}>
+                  {formBusy ? <Spinner size={18} /> : <CheckCircle2 size={18} />}
                   {editingId ? "حفظ التعديلات" : "إضافة المحاضرة"}
                 </button>
               </footer>
