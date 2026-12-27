@@ -24,6 +24,21 @@
       work correctly both with client-side routing and a non-root public URL.
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
+    <style>
+      /* Pre-paint guard: dark is the default theme, so the very first frame
+         (before React mounts) is already the welcome screen's dark base colour. */
+      html.theme-dark #root:empty { min-height: 100vh; background-color: #0b151b; }
+    </style>
+    <script>
+      /* Runs before first paint: dark unless the visitor has explicitly chosen light. */
+      (function () {
+        try {
+          if (localStorage.getItem("eduschedule-theme") !== "light") {
+            document.documentElement.classList.add("theme-dark");
+          }
+        } catch (error) { /* storage blocked: keep the dark default */ }
+      })();
+    </script>
     <title>EduSchedule | كلية التربية النوعية</title>
   </head>
   <body>
