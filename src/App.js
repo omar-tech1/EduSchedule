@@ -644,7 +644,7 @@ function App() {
   const [lectureToDelete, setLectureToDelete] = useState(null);
   const [showStudentPortal, setShowStudentPortal] = useState(false);
   const [showAdminLogin, setShowAdminLogin] = useState(false);
-  const [darkMode, setDarkMode] = useState(() => localStorage.getItem("eduschedule-theme") === "dark");
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem("eduschedule-theme") !== "light");
   const [studentDepartment, setStudentDepartment] = useState(() => loadStudentChoice()?.department || DEPARTMENTS[0]);
   const [studentYear, setStudentYear] = useState(() => loadStudentChoice()?.year || STUDY_YEARS[0]);
   const [allLectures, setAllLectures] = useState([]);
