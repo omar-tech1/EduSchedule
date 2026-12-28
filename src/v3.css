@@ -677,28 +677,32 @@
   91% { transform: scale(1.06); }
 }
 
-/* welcome screen: at the foot of the panel, clear of the role cards and stats */
-#root .welcome-screen.welcome-v3 .welcome-panel > .app-credit {
-  margin-top: auto; padding-top: 30px; align-self: stretch;
-  display: flex; justify-content: center;
-  /* the panel's padding is wider on its start side, so reach past it to centre
-     on the panel itself rather than on the inset content box */
-  margin-inline-start: calc(clamp(24px, 7.4vw, 96px) * -1);
-  margin-inline-end: -24px;
+/* page footer: the credit is its own element after the screen, outside the
+   content panel, centred on the page itself rather than on any container */
+#root .page-credit {
+  position: relative; z-index: 3;
+  display: flex; align-items: center; justify-content: center;
+  box-sizing: border-box; width: 100%; height: 52px;
+  margin-top: -52px; padding: 0 16px;
+  pointer-events: none;
 }
-/* student portal: under the existing footnote */
-#root .student-portal .portal-credit { margin-top: 10px; display: flex; justify-content: center; }
-
-@media (max-width: 760px) {
-  /* the panel's padding is even on mobile, so the compensation above is not needed */
-  #root .welcome-screen.welcome-v3 .welcome-panel > .app-credit {
-    margin-inline-start: -20px; margin-inline-end: -20px;
-  }
+#root .page-credit .app-credit-link { pointer-events: auto; }
+/* a soft fade under the footer so the credit stays legible where the cover
+   photo reaches the bottom of the page; it matches each theme's own surface */
+#root .page-credit::before {
+  content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 150px;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(250, 252, 249, .92), rgba(250, 252, 249, .55) 45%, rgba(250, 252, 249, 0));
 }
+#root .page-credit.dark-mode::before {
+  background: linear-gradient(to top, rgba(8, 19, 26, .88), rgba(8, 19, 26, .5) 45%, rgba(8, 19, 26, 0));
+}
+/* the portal page keeps room under its footnote so the footer never covers it */
+#root .student-portal .student-main { padding-bottom: 72px !important; }
 
 @media (max-width: 600px) {
   #root .app-credit-link { font-size: 12.5px; padding: 5px 9px; gap: 7px; }
-  #root .welcome-screen.welcome-v3 .welcome-panel > .app-credit { padding-top: 22px; }
+  #root .page-credit { height: 46px; margin-top: -46px; padding: 0 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

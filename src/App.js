@@ -77,6 +77,14 @@ function Credit({ className = "" }) {
   );
 }
 
+function PageCredit({ darkMode }) {
+  return (
+    <div className={`page-credit${darkMode ? " dark-mode" : ""}`} dir="rtl">
+      <Credit />
+    </div>
+  );
+}
+
 const DAYS = [
   "الأحد",
   "الاثنين",
@@ -1097,6 +1105,7 @@ function App() {
 
   if (!session && showStudentPortal) {
     return (
+      <>
       <div className={`app-shell student-portal v3-screen ${darkMode ? "dark-mode" : ""}`} dir="rtl">
         <main className="student-main">
           <header className="student-header"><div className="student-brand-icon"><img src={`${process.env.PUBLIC_URL}/college-logo.jpg`} alt="" /></div><div><h1>EduSchedule</h1><p>بوابة الطالب — جدول محاضراتك</p></div>{themeButton}</header>
@@ -1181,14 +1190,16 @@ function App() {
             </section>}
             <button className="student-back-button" type="button" onClick={() => { setShowStudentPortal(false); setStudentSearched(false); setStudentError(""); }}>العودة لتسجيل دخول المسؤول</button>
           </section><p className="student-footnote">EduSchedule · نظام الجدولة الجامعية</p>
-          <Credit className="portal-credit" />
         </main>
       </div>
+      <PageCredit darkMode={darkMode} />
+      </>
     );
   }
 
   if (!session) {
     return (
+      <>
       <div className={`welcome-screen welcome-v3 ${darkMode ? "dark-mode" : ""}`} dir="rtl" style={{ "--cover": `url(${process.env.PUBLIC_URL}/college-cover.webp)` }}>
         <button
           className="theme-toggle"
@@ -1254,9 +1265,10 @@ function App() {
             <p className="welcome-note">يجب إنشاء حساب المدير من لوحة Supabase أولًا.</p>
             <button type="button" className="welcome-login-close" onClick={() => setShowAdminLogin(false)}>العودة لاختيار الدخول</button>
           </form>}
-          <Credit className="welcome-credit" />
         </main>
       </div>
+      <PageCredit darkMode={darkMode} />
+      </>
     );
   }
 
