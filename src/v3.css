@@ -701,3 +701,23 @@
 }
 
 @media print { #root .app-credit { display: none !important; } }
+
+/* --- the welcome screen fits the viewport without scrolling ---------------
+   The pill sits close under the lockup instead of a 142px band below it; the
+   lockup itself stays exactly where it is, and the leftover space falls to the
+   bottom of the page, above the footer. */
+#root .welcome-screen.welcome-v3 .welcome-panel {
+  justify-content: flex-start !important;
+  padding-top: 64px !important;
+  padding-bottom: 36px !important;
+}
+#root .welcome-screen.welcome-v3 .welcome-brand { margin-bottom: 0 !important; }
+#root .welcome-screen.welcome-v3 .welcome-intro { margin-top: 18px !important; }
+
+@media (max-width: 760px) {
+  #root .welcome-screen.welcome-v3 .welcome-panel { padding-top: 22px !important; padding-bottom: 20px !important; }
+  #root .welcome-screen.welcome-v3 .welcome-intro { margin-top: 14px !important; }
+  #root .welcome-screen.welcome-v3 .welcome-stats { margin-top: 20px !important; }
+  #root .welcome-screen.welcome-v3 .entry-cards { gap: 12px !important; }
+  #root .welcome-screen.welcome-v3 .entry-card { padding: 15px 20px 13px !important; }
+}
