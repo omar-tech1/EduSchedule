@@ -687,16 +687,6 @@
   pointer-events: none;
 }
 #root .page-credit .app-credit-link { pointer-events: auto; }
-/* a soft fade under the footer so the credit stays legible where the cover
-   photo reaches the bottom of the page; it matches each theme's own surface */
-#root .page-credit::before {
-  content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 150px;
-  pointer-events: none;
-  background: linear-gradient(to top, rgba(250, 252, 249, .92), rgba(250, 252, 249, .55) 45%, rgba(250, 252, 249, 0));
-}
-#root .page-credit.dark-mode::before {
-  background: linear-gradient(to top, rgba(8, 19, 26, .88), rgba(8, 19, 26, .5) 45%, rgba(8, 19, 26, 0));
-}
 /* the portal page keeps room under its footnote so the footer never covers it */
 #root .student-portal .student-main { padding-bottom: 72px !important; }
 
