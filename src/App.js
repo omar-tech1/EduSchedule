@@ -43,6 +43,40 @@ if (!supabaseUrl || !supabaseKey) {
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
+/* Signature credit: "by Omar Mohamed" with a heart, linking to the portfolio.
+   Rendered at the foot of the welcome screen and the student portal. */
+function Credit({ className = "" }) {
+  return (
+    <p className={`app-credit${className ? ` ${className}` : ""}`}>
+      <a
+        className="app-credit-link"
+        href="https://omar-tech1.github.io/my-portfolio/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="by Omar Mohamed — Omar Mohamed's portfolio"
+      >
+        <span className="app-credit-by">by</span>
+        <span className="app-credit-name">Omar Mohamed</span>
+        <span className="app-credit-heart" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <defs>
+              <linearGradient id="appCreditHeart" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#3fdc86" />
+                <stop offset=".55" stopColor="#a9d97a" />
+                <stop offset="1" stopColor="#e8c46a" />
+              </linearGradient>
+            </defs>
+            <path
+              fill="url(#appCreditHeart)"
+              d="M12 20.6c-.35 0-.7-.13-.96-.38C6.9 16.2 4 13.4 4 9.95 4 7.24 6.06 5.2 8.72 5.2c1.5 0 2.9.68 3.78 1.8.88-1.12 2.28-1.8 3.78-1.8 2.66 0 4.72 2.04 4.72 4.75 0 3.45-2.9 6.25-7.04 10.27-.26.25-.61.38-.96.38z"
+            />
+          </svg>
+        </span>
+      </a>
+    </p>
+  );
+}
+
 const DAYS = [
   "الأحد",
   "الاثنين",
@@ -1147,6 +1181,7 @@ function App() {
             </section>}
             <button className="student-back-button" type="button" onClick={() => { setShowStudentPortal(false); setStudentSearched(false); setStudentError(""); }}>العودة لتسجيل دخول المسؤول</button>
           </section><p className="student-footnote">EduSchedule · نظام الجدولة الجامعية</p>
+          <Credit className="portal-credit" />
         </main>
       </div>
     );
@@ -1219,6 +1254,7 @@ function App() {
             <p className="welcome-note">يجب إنشاء حساب المدير من لوحة Supabase أولًا.</p>
             <button type="button" className="welcome-login-close" onClick={() => setShowAdminLogin(false)}>العودة لاختيار الدخول</button>
           </form>}
+          <Credit className="welcome-credit" />
         </main>
       </div>
     );

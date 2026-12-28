@@ -612,3 +612,86 @@
 .is-booting .sk { background: rgba(15, 25, 19, .22); }
 .is-booting .entry-card .sk { background: rgba(15, 25, 19, .13); }
 .is-booting.dark-mode .sk { background: rgba(240, 248, 243, .26); }
+
+/* =========================================================================
+   Signature credit: «by Omar Mohamed» + heart, linking to the portfolio.
+   Shown at the foot of the welcome screen and the student portal. Its colours
+   are its own variables, set for the light theme and again under .dark-mode,
+   so it reads correctly on both screens without touching their palettes.
+   ========================================================================= */
+
+#root .app-credit {
+  --credit-by: #57625c; --credit-name: #0f1913;
+  --credit-g1: #0e8f63; --credit-g2: #d9a416;
+  --credit-hover: rgba(15, 25, 19, .05);
+  margin: 0;
+}
+#root .dark-mode .app-credit {
+  --credit-by: #b3c2b8; --credit-name: #f2f8f4;
+  --credit-g1: #3fdc8f; --credit-g2: #f0bf2e;
+  --credit-hover: rgba(255, 255, 255, .07);
+}
+
+#root .app-credit-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  direction: ltr; text-decoration: none; cursor: pointer;
+  font-family: "Almarai", "Cairo", sans-serif;
+  font-weight: 700; font-size: 13.5px; line-height: 1.15; letter-spacing: .004em;
+  padding: 6px 11px; border-radius: 999px;
+  transition: background-color .35s ease;
+}
+#root .app-credit-by {
+  font-size: .84em; font-weight: 700; letter-spacing: .03em;
+  color: var(--credit-by); transition: color .35s ease;
+}
+#root .app-credit-name {
+  position: relative; color: var(--credit-name); transition: color .35s ease;
+}
+#root .app-credit-name::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; border-radius: 1px; opacity: .9;
+  background: linear-gradient(90deg, var(--credit-g2), var(--credit-g1));
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform .42s cubic-bezier(.16, 1, .3, 1);
+}
+#root .app-credit-heart { display: inline-flex; align-items: center; animation: appCreditBeat 3.8s ease-in-out infinite; }
+#root .app-credit-heart svg {
+  width: 1.02em; height: 1.02em; display: block; overflow: visible;
+  filter: drop-shadow(0 0 7px rgba(232, 196, 106, .22));
+  transition: transform .42s ease, filter .42s ease;
+}
+#root .app-credit-link:hover { background-color: var(--credit-hover); }
+#root .app-credit-link:hover .app-credit-by,
+#root .app-credit-link:focus-visible .app-credit-by { color: var(--credit-name); }
+#root .app-credit-link:hover .app-credit-name::after,
+#root .app-credit-link:focus-visible .app-credit-name::after { transform: scaleX(1); }
+#root .app-credit-link:hover .app-credit-heart svg,
+#root .app-credit-link:focus-visible .app-credit-heart svg {
+  transform: scale(1.16); filter: drop-shadow(0 0 10px rgba(232, 196, 106, .5));
+}
+#root .app-credit-link:focus-visible { outline: 2px solid var(--credit-g1); outline-offset: 4px; }
+
+@keyframes appCreditBeat {
+  0%, 70%, 100% { transform: scale(1); }
+  77% { transform: scale(1.13); }
+  84% { transform: scale(1.01); }
+  91% { transform: scale(1.06); }
+}
+
+/* welcome screen: at the foot of the panel, clear of the role cards and stats */
+#root .welcome-screen.welcome-v3 .welcome-panel > .app-credit {
+  margin-top: auto; padding-top: 30px; align-self: flex-start; display: flex;
+}
+/* student portal: under the existing footnote */
+#root .student-portal .portal-credit { margin-top: 10px; display: flex; justify-content: center; }
+
+@media (max-width: 600px) {
+  #root .app-credit-link { font-size: 12.5px; padding: 5px 9px; gap: 7px; }
+  #root .welcome-screen.welcome-v3 .welcome-panel > .app-credit { padding-top: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root .app-credit-heart { animation: none; }
+  #root .app-credit-name::after, #root .app-credit-heart svg { transition: none; }
+}
+
+@media print { #root .app-credit { display: none !important; } }
