@@ -369,6 +369,7 @@
   .student-lecture-card { min-height: 46px !important; box-shadow: none !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .student-schedule-desktop { display: block !important; }
   .student-schedule-mobile { display: none !important; }
+  #root .app-shell.student-portal > .student-main { display: block !important; }
 }
 
 /* =========================================================================
@@ -520,9 +521,12 @@
   }
   html, body, #root { height: auto !important; min-height: 0 !important; overflow: visible !important; background: #fff !important; }
   #root .app-shell.v3-screen { display: block !important; min-height: 0 !important; height: auto !important; }
-  #root .app-shell > *:not(.main-content),
-  #root .main-content > *:not(.page-content),
-  #root .page-content > *:not(.print-area),
+  /* scoped to the admin shell: the student portal's own content is a direct child of
+     .app-shell too, and the unscoped version of this rule hid the whole student page
+     in print (blank PDF). See .student-main below. */
+  #root .app-shell:not(.student-portal) > *:not(.main-content),
+  #root .app-shell:not(.student-portal) .main-content > *:not(.page-content),
+  #root .app-shell:not(.student-portal) .page-content > *:not(.print-area),
   #root .print-area .section-heading,
   #root .print-area .filters-row,
   #root .print-area .table-footer,
