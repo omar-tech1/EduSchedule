@@ -203,6 +203,15 @@ function loadStudentChoice() {
   return null;
 }
 
+/* The intro hands off to the student portal directly: ?portal=student opens it,
+   while a plain visit to the app still starts on the welcome screen. */
+function opensStudentPortalFromLink() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("portal") === "student" || params.get("student") === "1";
+  } catch (error) { return false; }
+}
+
 function getNowInfo(date = new Date()) {
   return { day: JS_DAY_TO_ARABIC[date.getDay()], minutes: date.getHours() * 60 + date.getMinutes() };
 }
@@ -684,7 +693,7 @@ function App() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState(null);
   const [lectureToDelete, setLectureToDelete] = useState(null);
-  const [showStudentPortal, setShowStudentPortal] = useState(false);
+  const [showStudentPortal, setShowStudentPortal] = useState(opensStudentPortalFromLink);
   const [showAdminLogin, setShowAdminLogin] = useState(false);
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem("eduschedule-theme") !== "light");
   const [studentDepartment, setStudentDepartment] = useState(() => loadStudentChoice()?.department || DEPARTMENTS[0]);
