@@ -693,6 +693,12 @@ function App() {
   const [studentQuery, setStudentQuery] = useState("");
   const [doctorChoice, setDoctorChoice] = useState("");
   const [nowInfo, setNowInfo] = useState(() => getNowInfo());
+  /* The intro hands off to this page inside a frame; make sure it always starts at its
+     very top instead of inheriting a restored scroll position. */
+  useEffect(() => {
+    if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+  }, []);
   useEffect(() => {
     const timer = setInterval(() => setNowInfo(getNowInfo()), 60000);
     return () => clearInterval(timer);

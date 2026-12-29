@@ -35,7 +35,7 @@
 /* page: full cover photo + gradient, panel pinned to the right (RTL start) */
 #root .welcome-screen.welcome-v3 {
   display: block !important; place-items: normal !important;
-  position: relative; min-height: 100vh; min-height: 100dvh;
+  position: relative; min-height: 100vh; min-height: 100dvh; overflow-anchor: none;
   color: var(--text);
   background-color: #0b151b !important;
   background-image: var(--overlay), var(--cover) !important;
@@ -53,6 +53,7 @@
 #root .welcome-screen.welcome-v3 .welcome-panel {
   position: relative !important; z-index: 1 !important; transform: none !important; translate: none !important; left: auto !important; right: auto !important; top: auto !important; inset-inline: auto !important;
   display: flex !important; flex-direction: column !important; align-items: stretch !important;
+  justify-content: safe center !important;
   width: auto !important; max-width: 690px !important; min-height: 100vh !important; min-height: 100dvh !important;
   margin: 0 !important; padding: 26px clamp(24px,7.4vw,96px) 48px 24px !important;
   background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
@@ -720,4 +721,24 @@
   #root .welcome-screen.welcome-v3 .welcome-stats { margin-top: 20px !important; }
   #root .welcome-screen.welcome-v3 .entry-cards { gap: 12px !important; }
   #root .welcome-screen.welcome-v3 .entry-card { padding: 15px 20px 13px !important; }
+}
+
+/* ---------- phone: top never clipped, softer cards, breathing room at the foot ---------- */
+@media (max-width: 760px) {
+  /* the panel centres its content vertically on tall screens; "safe" makes it start at the
+     top instead of pushing the brand row off-screen when the content is taller than the phone */
+  #root .welcome-screen.welcome-v3 .welcome-panel { padding: 22px 20px 112px !important; }
+  #root .welcome-screen.welcome-v3 .entry-cards { grid-template-columns: 1fr !important; gap: 12px !important; }
+  #root .welcome-screen.welcome-v3 .entry-card {
+    align-items: center !important; text-align: center !important;
+    width: min(100%, 322px) !important; margin-inline: auto !important;
+    padding: 16px 20px 14px !important; gap: 8px !important; border-radius: 22px !important;
+  }
+  #root .welcome-screen.welcome-v3 .entry-card-icon { margin: 0 0 2px !important; }
+  #root .welcome-screen.welcome-v3 .entry-card strong { font-size: 18px !important; }
+  #root .welcome-screen.welcome-v3 .entry-card small,
+  #root .welcome-screen.welcome-v3 .entry-card-student small { line-height: 1.65 !important; padding: 0 6px !important; }
+  #root .welcome-screen.welcome-v3 .entry-arrow { margin-top: 8px !important; }
+  /* the signature credit keeps its own band at the foot, clear of the content above it */
+  #root .page-credit { height: 56px !important; margin-top: -56px !important; }
 }
