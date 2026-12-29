@@ -199,9 +199,11 @@
 /* buttons */
 #root .v3-screen .primary-button, #root .v3-screen .welcome-submit {
   background: linear-gradient(135deg,var(--pr),var(--pr2)) !important; color: var(--onp) !important; border: 0 !important;
-  border-radius: 12px !important; font-weight: 700; box-shadow: 0 8px 20px -8px var(--pr) !important;
+  border-radius: 12px !important; font-weight: 700;
+  /* solid button, subtle shadow: the old coloured bloom read as a glow */
+  box-shadow: 0 1px 2px rgba(4,12,9,.28), 0 3px 8px -4px rgba(4,12,9,.34) !important;
 }
-#root .v3-screen .primary-button:hover { filter: brightness(1.05); transform: none; }
+#root .v3-screen .primary-button:hover { filter: none; transform: none; box-shadow: 0 2px 5px rgba(4,12,9,.3) !important; }
 #root .v3-screen .secondary-button, #root .v3-screen .student-back-button, #root .v3-screen .entry-change-button {
   background: var(--s1) !important; color: var(--tx) !important; border: 1px solid var(--bd) !important; border-radius: 12px !important; box-shadow: none !important; font-weight: 600;
 }

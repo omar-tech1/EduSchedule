@@ -1129,7 +1129,7 @@ function App() {
                 <button className="primary-button student-print-button" type="button" onClick={() => downloadBlob(new Blob([buildIcs(studentLectures, `جدول ${studentDepartment} - الفرقة ${studentYear}`)], { type: "text/calendar;charset=utf-8" }), "schedule.ics")}>إضافة للتقويم</button>
               </div>}</div>
               {studentLectures.length > 0 && <div className="student-tools">
-                <label className="student-search"><Search size={16} /><input type="search" value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} placeholder="ابحث باسم المادة أو الدكتور أو القاعة" aria-label="بحث في الجدول" /></label>
+                <div className="student-search"><Search size={16} /><input type="search" dir="rtl" inputMode="search" autoComplete="off" spellCheck={false} value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} onInput={(e) => setStudentQuery(e.currentTarget.value)} placeholder="ابحث باسم المادة أو الدكتور أو القاعة" aria-label="بحث في الجدول" /></div>
                 {(() => {
                   const current = studentLectures.find((l) => getLectureStatus(l, nowInfo) === "now");
                   const next = findNextLecture(studentLectures, nowInfo);
