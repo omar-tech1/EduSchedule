@@ -58,6 +58,53 @@
       To begin the development, run `npm start` or `yarn start`.
       To create a production bundle, use `npm run build` or `yarn build`.
     -->
+  <div id="intro-splash" role="dialog" aria-label="EduSchedule — مشروع التخرج">
+      <div class="intro-card">
+        <span class="intro-kicker">مشروع التخرج 2026</span>
+        <h1>EduSchedule</h1>
+        <p class="intro-tag">جدول محاضراتك في مكان واحد</p>
+        <div class="intro-team"><span>عمر محمد</span><span>يوسف جمال</span><span>عمرو خالد</span></div>
+        <div class="intro-sup"><em>تحت إشراف</em><span>د. ياسمين الكحكي</span><span>د. دعاء عبد المحسن</span><span>د. سعد حسن</span></div>
+        <button type="button" id="intro-start">ابدأ الرحلة</button>
+      </div>
+    </div>
+    <style>
+      #intro-splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;
+        background:radial-gradient(120% 90% at 50% 0%,#0e7a58 0%,#073b2c 45%,#04211a 100%);color:#fff;direction:rtl;
+        font-family:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;opacity:1;transition:opacity .42s ease}
+      #intro-splash.is-closing{opacity:0;pointer-events:none}
+      #intro-splash .intro-card{max-width:560px;text-align:center}
+      #intro-splash .intro-kicker{display:inline-block;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);
+        font-size:13px;letter-spacing:.02em;color:#d7f5e7}
+      #intro-splash h1{margin:16px 0 6px;font-size:clamp(30px,6vw,46px);line-height:1.15;letter-spacing:-.01em}
+      #intro-splash .intro-tag{margin:0 0 22px;font-size:clamp(14px,2.4vw,17px);color:#c8e9da}
+      #intro-splash .intro-team{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;font-size:clamp(14px,2.3vw,16px);font-weight:600}
+      #intro-splash .intro-team span{padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.08)}
+      #intro-splash .intro-sup{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin-top:20px;font-size:clamp(13px,2.1vw,15px);color:#c8e9da}
+      #intro-splash .intro-sup em{font-style:normal;opacity:.75}
+      #intro-splash button{margin-top:28px;padding:12px 26px;border-radius:12px;border:0;cursor:pointer;
+        background:#fff;color:#073b2c;font-size:16px;font-weight:700;font-family:inherit}
+      #intro-splash button:focus-visible{outline:3px solid #9be3c2;outline-offset:3px}
+    </style>
+    <script>
+      /* Shows on every visit, then hands over to the app underneath. The app is
+         already rendering behind it, so nothing waits on this. */
+      (function () {
+        var splash = document.getElementById("intro-splash");
+        if (!splash) return;
+        var done = false;
+        function close() {
+          if (done) return;
+          done = true;
+          splash.className = "is-closing";
+          setTimeout(function () { if (splash && splash.parentNode) splash.parentNode.removeChild(splash); }, 460);
+        }
+        document.getElementById("intro-start").addEventListener("click", close);
+        splash.addEventListener("click", close);
+        setTimeout(close, 3000);
+      })();
+    </script>
+
   </body>
 </html>
 
