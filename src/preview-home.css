@@ -263,3 +263,22 @@
 @media (max-width:520px){
   #root .page-credit .app-credit-copy{ font-size: 11px !important; white-space: normal !important; text-align:center !important; }
 }
+
+/* entry screen is one viewport tall; once the admin login or the student portal is
+   open the screen must grow instead of clipping, or the submit button ends up under
+   the credit bar. Keyed on what is actually rendered, since the entry cards stay in
+   the DOM (hidden) behind the panel. */
+#root .welcome-screen.welcome-v3:has(.welcome-login),
+#root .welcome-screen.welcome-v3:has(select),
+#root .welcome-screen.welcome-v3:has(table){
+  height:auto !important; min-height:100dvh !important; overflow:visible !important;
+}
+#root .welcome-screen.welcome-v3:has(.welcome-login) .welcome-panel,
+#root .welcome-screen.welcome-v3:has(select) .welcome-panel,
+#root .welcome-screen.welcome-v3:has(table) .welcome-panel{
+  height:auto !important; min-height:0 !important; overflow:visible !important;
+  padding-bottom:40px !important;
+}
+#root .welcome-screen.welcome-v3:has(.welcome-login) .welcome-login{
+  max-height:none !important; overflow:visible !important;
+}
