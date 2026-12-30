@@ -271,7 +271,10 @@
 #root .welcome-screen.welcome-v3:has(.welcome-login),
 #root .welcome-screen.welcome-v3:has(select),
 #root .welcome-screen.welcome-v3:has(table){
-  height:auto !important; min-height:100dvh !important; overflow:visible !important;
+  height:auto !important; min-height:100dvh !important;
+  /* vertical must stay visible so the panel can grow past the viewport; horizontal is
+     clipped because one inner element overhangs by 6px and lets the page slide sideways */
+  overflow-y:visible !important; overflow-x:clip !important;
 }
 #root .welcome-screen.welcome-v3:has(.welcome-login) .welcome-panel,
 #root .welcome-screen.welcome-v3:has(select) .welcome-panel,
