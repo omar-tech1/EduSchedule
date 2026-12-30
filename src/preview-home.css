@@ -252,3 +252,14 @@
 }
 #root .page-credit .app-credit-by{ color: rgba(255,255,255,.55) !important; }
 #root .page-credit .app-credit-name{ color: #ffffff !important; }
+
+/* copyright sits with the by-line, quieter than the name */
+#root .page-credit .app-credit{ display:flex !important; align-items:center !important; justify-content:center !important; gap:14px !important; flex-wrap:wrap !important; }
+#root .page-credit .app-credit-copy{
+  color: rgba(255,255,255,.52) !important;
+  font-size: 12.5px !important; font-weight: 400 !important; letter-spacing: 0 !important;
+  white-space: nowrap !important;
+}
+@media (max-width:520px){
+  #root .page-credit .app-credit-copy{ font-size: 11px !important; white-space: normal !important; text-align:center !important; }
+}
