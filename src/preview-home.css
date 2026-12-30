@@ -301,3 +301,6 @@
 #root .page-credit .app-credit-copy{ font-size:13px !important; }
 /* the form's own scope line */
 #root .form-scope{ margin:6px 0 0 !important; font-size:13px !important; font-weight:600 !important; color:#0a7a52 !important; }
+
+/* the empty state states the fact once, plainly, with the way out beside it */
+#root .empty-state .empty-note{ margin:0 0 6px !important; font-size:15px !important; font-weight:600 !important; line-height:1.6 !important; }

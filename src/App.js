@@ -1194,7 +1194,7 @@ function App() {
                       {doctorChoice && <ul>{allLectures.filter((l) => l.doctor === doctorChoice).sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.startTime.localeCompare(b.startTime)).map((l) => <li key={l.id}>{l.day} · {formatTime(l.startTime)} – {formatTime(l.endTime)} · {l.name} · {l.hall}</li>)}</ul>}
                     </div>
                   </section>
-                </div>              ) : <div className="empty-state"><CalendarDays size={30} /><strong>جدول الفرقة دي لسه ما اتنزلش</strong><p>الجداول بتتنزل أول بأول. جرّب قسم أو فرقة تانية، أو ارجع لنا بعدين.</p><button className="secondary-button" type="button" onClick={() => setStudentSearched(false)}>اختر قسم أو فرقة تانية</button></div>}
+                </div>              ) : <div className="empty-state"><CalendarDays size={30} /><p className="empty-note">سيتم إضافة الجدول قريبًا</p><button className="secondary-button" type="button" onClick={() => setStudentSearched(false)}>اختر قسم أو فرقة تانية</button></div>}
             </section>}
             <button className="student-back-button" type="button" onClick={() => { setShowStudentPortal(false); setStudentSearched(false); setStudentError(""); }}>العودة لتسجيل دخول المسؤول</button>
           </section><p className="student-footnote">EduSchedule · نظام الجدولة الجامعية</p>
@@ -1768,7 +1768,7 @@ function App() {
                   })}
                 </div>
               </div>
-            ) : (!search.trim() && dayFilter === "الكل") ? <div className="empty-state"><CalendarDays size={30} /><strong>جدول الفرقة دي لسه ما اتنزلش</strong><p>لسه مفيش محاضرات متسجلة للقسم والفرقة دول. أول محاضرة تضيفها هتظهر هنا، وهتظهر للطلبة على طول.</p><button className="secondary-button" type="button" onClick={() => { setForm(getSuggestedForm()); setEditingId(null); setNotice(null); setShowForm(true); }}>أضف أول محاضرة</button></div> : <div className="empty-state"><Search size={30} /><strong>مفيش محاضرات مطابقة</strong><p>جرّب تغيّر كلمات البحث أو الفلاتر.</p><button className="secondary-button" onClick={() => { setSearch(""); setDepartmentFilter("الكل"); setDayFilter("الكل"); }}>مسح الفلاتر</button></div>}
+            ) : (!search.trim() && dayFilter === "الكل") ? <div className="empty-state"><CalendarDays size={30} /><p className="empty-note">الفرقة دي لسه من غير محاضرات</p><button className="secondary-button" type="button" onClick={() => { setForm(getSuggestedForm()); setEditingId(null); setNotice(null); setShowForm(true); }}>أضف أول محاضرة</button></div> : <div className="empty-state"><Search size={30} /><strong>مفيش محاضرات مطابقة</strong><p>جرّب تغيّر كلمات البحث أو الفلاتر.</p><button className="secondary-button" onClick={() => { setSearch(""); setDepartmentFilter("الكل"); setDayFilter("الكل"); }}>مسح الفلاتر</button></div>}
 
             <section className="student-extras admin-extras">
               <div className="free-rooms"><h4>القاعات الفاضية دلوقتي</h4>
