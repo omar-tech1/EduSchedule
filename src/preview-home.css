@@ -41,8 +41,8 @@
   background:transparent !important; box-shadow:none !important; border:0 !important; backdrop-filter:none !important;
 }
 #root .page-credit{ flex:0 0 auto !important; margin:0 !important; padding:26px 0 30px !important; }
-#root .welcome-screen.welcome-v3.dark-mode #root .page-credit, #root .welcome-screen.welcome-v3.dark-mode #root .page-credit .app-credit-link{ color:rgba(255,255,255,.62) !important; }
-#root .welcome-screen.welcome-v3:not(.dark-mode) #root .page-credit, #root .welcome-screen.welcome-v3:not(.dark-mode) #root .page-credit .app-credit-link{ color:rgba(15,25,19,.48) !important; }
+#root .page-credit, #root .page-credit .app-credit-link{ color:rgba(255,255,255,.62) !important; }
+#root .page-credit, #root .page-credit .app-credit-link{ color:rgba(15,25,19,.48) !important; }
 
 /* headline: heavier, with room to breathe */
 #root .welcome-screen.welcome-v3 .welcome-intro{
@@ -79,10 +79,10 @@
   backdrop-filter:blur(16px) !important;
 }
 /* the inner shadow takes the card's own accent colour, soft and low */
-#root .welcome-screen.welcome-v3.dark-mode #root .welcome-screen.welcome-v3 .entry-card-student{ --acc:63,220,143; --accA:.40; --accB:.20; }
-#root .welcome-screen.welcome-v3.dark-mode #root .welcome-screen.welcome-v3 .entry-card-admin{ --acc:74,168,238; --accA:.42; --accB:.22; }
-#root .welcome-screen.welcome-v3:not(.dark-mode) #root .welcome-screen.welcome-v3 .entry-card-student{ --acc:16,138,94; --accA:.30; --accB:.14; }
-#root .welcome-screen.welcome-v3:not(.dark-mode) #root .welcome-screen.welcome-v3 .entry-card-admin{ --acc:42,124,190; --accA:.32; --accB:.16; }
+#root .welcome-screen.welcome-v3.dark-mode .entry-card-student{ --acc:63,220,143; --accA:.40; --accB:.20; }
+#root .welcome-screen.welcome-v3.dark-mode .entry-card-admin{ --acc:74,168,238; --accA:.42; --accB:.22; }
+#root .welcome-screen.welcome-v3:not(.dark-mode) .entry-card-student{ --acc:16,138,94; --accA:.30; --accB:.14; }
+#root .welcome-screen.welcome-v3:not(.dark-mode) .entry-card-admin{ --acc:42,124,190; --accA:.32; --accB:.16; }
 #root .welcome-screen.welcome-v3 .entry-card{
   box-shadow:
     inset -9px -11px 26px -14px rgba(var(--acc),var(--accA)),
@@ -139,10 +139,10 @@
    Everything else in the shadow system stays as it is. */
 /* light mode: the two entry cards and the stats card are flat - no shadow, no glow,
    no drop-shadow filter and no border standing in for one. Everything else keeps its treatment. */
-#root .welcome-screen.welcome-v3:not(.dark-mode) #root .welcome-screen.welcome-v3 .entry-card,
-#root .welcome-screen.welcome-v3:not(.dark-mode) #root .welcome-screen.welcome-v3 .entry-card:hover,
-#root .welcome-screen.welcome-v3:not(.dark-mode) #root .welcome-screen.welcome-v3 .entry-card:focus-visible,
-#root .welcome-screen.welcome-v3:not(.dark-mode) #root .welcome-screen.welcome-v3 .welcome-stats{
+#root .welcome-screen.welcome-v3:not(.dark-mode) .entry-card,
+#root .welcome-screen.welcome-v3:not(.dark-mode) .entry-card:hover,
+#root .welcome-screen.welcome-v3:not(.dark-mode) .entry-card:focus-visible,
+#root .welcome-screen.welcome-v3:not(.dark-mode) .welcome-stats{
   filter:none !important; backdrop-filter:none !important;
   border:0 !important; background:var(--card-fill-a) !important;
   /* one neutral drop shadow, same on all three: dark, low opacity, soft.
@@ -241,25 +241,14 @@
   padding: 20px 0 24px !important;
   border-top: 1px solid rgba(255,255,255,.06) !important;
 }
-#root .welcome-screen.welcome-v3.dark-mode #root .page-credit{ background: #101413 !important; }
+#root .page-credit{ background: #101413 !important; }
 #root .page-credit .app-credit,
 #root .page-credit .app-credit-link,
-#root .welcome-screen.welcome-v3.dark-mode #root .page-credit,
-#root .welcome-screen.welcome-v3.dark-mode #root .page-credit .app-credit-link,
-#root .welcome-screen.welcome-v3:not(.dark-mode) #root .page-credit,
-#root .welcome-screen.welcome-v3:not(.dark-mode) #root .page-credit .app-credit-link{
+#root .page-credit,
+#root .page-credit .app-credit-link,
+#root .page-credit,
+#root .page-credit .app-credit-link{
   color: rgba(255,255,255,.92) !important;
 }
 #root .page-credit .app-credit-by{ color: rgba(255,255,255,.55) !important; }
 #root .page-credit .app-credit-name{ color: #ffffff !important; }
-
-/* copyright sits with the by-line, quieter than the name */
-#root .page-credit .app-credit{ display:flex !important; align-items:center !important; justify-content:center !important; gap:14px !important; flex-wrap:wrap !important; }
-#root .page-credit .app-credit-copy{
-  color: rgba(255,255,255,.52) !important;
-  font-size: 12.5px !important; font-weight: 400 !important; letter-spacing: 0 !important;
-  white-space: nowrap !important;
-}
-@media (max-width:520px){
-  #root .page-credit .app-credit-copy{ font-size: 11px !important; white-space: normal !important; text-align:center !important; }
-}
