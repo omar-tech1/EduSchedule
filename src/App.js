@@ -1194,7 +1194,7 @@ function App() {
                       {doctorChoice && <ul>{allLectures.filter((l) => l.doctor === doctorChoice).sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.startTime.localeCompare(b.startTime)).map((l) => <li key={l.id}>{l.day} · {formatTime(l.startTime)} – {formatTime(l.endTime)} · {l.name} · {l.hall}</li>)}</ul>}
                     </div>
                   </section>
-                </div>              ) : <div className="empty-state"><CalendarDays size={30} /><strong>لسه مفيش جدول للفرقة دي</strong><p>المسؤول لسه ما أضافش محاضرات للفرقة دي.</p></div>}
+                </div>              ) : <div className="empty-state"><CalendarDays size={30} /><strong>لسه مفيش جدول للفرقة دي</strong><p>المسؤول لسه ما أضافش محاضرات للفرقة دي. جرّب قسم أو فرقة تانية.</p><button className="secondary-button" type="button" onClick={() => setStudentSearched(false)}>اختر قسم أو فرقة تانية</button></div>}
             </section>}
             <button className="student-back-button" type="button" onClick={() => { setShowStudentPortal(false); setStudentSearched(false); setStudentError(""); }}>العودة لتسجيل دخول المسؤول</button>
           </section><p className="student-footnote">EduSchedule · نظام الجدولة الجامعية</p>
@@ -1270,7 +1270,6 @@ function App() {
             <label className="welcome-field"><span>البريد الإلكتروني</span><input type="email" required autoComplete="username" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} placeholder="admin@university.edu" /></label>
             <label className="welcome-field"><span>كلمة المرور</span><input type="password" required autoComplete="current-password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} placeholder="••••••••" /></label>
             <button type="submit" disabled={authBusy} aria-busy={authBusy || undefined} className="welcome-submit">{authBusy && <Spinner size={16} />}{authBusy ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}</button>
-            <p className="welcome-note">يجب إنشاء حساب المدير من لوحة Supabase أولًا.</p>
             <button type="button" className="welcome-login-close" onClick={() => setShowAdminLogin(false)}>العودة لاختيار الدخول</button>
           </form>}
         </main>
@@ -1507,7 +1506,7 @@ function App() {
               </div>
               <div className="stat-text">
                 <span>إجمالي المحاضرات</span>
-                <strong>{lectures.length}</strong>
+                <strong>{lectures.filter((lecture) => !adminDepartmentChoice || lecture.department === adminDepartmentChoice).length}</strong>
                 <small>محاضرة مسجلة</small>
               </div>
             </article>
@@ -1519,7 +1518,7 @@ function App() {
               <div className="stat-text">
                 <span>الأقسام النشطة</span>
                 <strong>{departmentsCount}</strong>
-                <small>أقسام لديها محاضرات</small>
+                <small>أقسام لديها محاضرات في الكلية</small>
               </div>
             </article>
 
@@ -1834,6 +1833,7 @@ function App() {
                   {editingId ? "تعديل المحاضرة" : "إضافة محاضرة جديدة"}
                 </h2>
                 <p>أضف تفاصيل المحاضرة وحدد المدرج واليوم والوقت.</p>
+                <p className="form-scope">القسم: {adminDepartmentChoice || headDepartment || "كل الأقسام"} · الفرقة {adminYearChoice || "—"}</p>
               </div>
 
               <button
