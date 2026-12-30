@@ -1,0 +1,254 @@
+/* ================= preview: entry screen restyle (not live) ================= */
+html.theme-dark{
+  --stat-acc:63,220,143; --accA:.40; --accB:.20;
+  --edge-a: rgba(63,220,143,.50); --edge-b: rgba(255,255,255,.13); --edge-c: rgba(63,220,143,.10);
+  --card-fill-a: rgba(21,34,29,.82); --card-fill-b: rgba(12,21,17,.70);
+  --badge-admin-a:#4aa8ee; --badge-admin-b:#1f6fb2;
+  --glass-b: rgba(0,0,0,.55); --glass-t: rgba(0,0,0,.22); --glass-edge: rgba(255,255,255,.06);
+  --scrim: rgba(6,12,10,.58);
+}
+html:not(.theme-dark){
+  --stat-acc:16,138,94; --accA:.30; --accB:.14;
+  --edge-a: rgba(14,143,99,.32); --edge-b: rgba(255,255,255,.98); --edge-c: rgba(14,143,99,.08);
+  --card-fill-a: rgba(255,255,255,.94); --card-fill-b: rgba(255,255,255,.80);
+  --badge-admin-a:#4aa8ee; --badge-admin-b:#1f6fb2;
+  --glass-b: rgba(12,32,24,.26); --glass-t: rgba(12,32,24,.10); --glass-edge: rgba(255,255,255,.55);
+  --scrim: rgba(250,252,249,.80);
+}
+
+#root .welcome-screen.welcome-v3,
+#root .welcome-screen.welcome-v3 .entry-card,
+#root .welcome-screen.welcome-v3 .entry-arrow,
+#root .welcome-screen.welcome-v3 .welcome-stats strong,
+#root .welcome-screen.welcome-v3 .welcome-stats span,
+#root .welcome-screen.welcome-v3 .welcome-brand strong,
+#root .welcome-screen.welcome-v3 .welcome-brand span,
+#root .welcome-screen.welcome-v3 .welcome-semester,
+#root .page-credit{
+  font-family:"Alexandria","Cairo",sans-serif !important;
+}
+
+/* the page is one viewport tall; the signature sits after it, as a footer below the fold */
+#root:has(> .welcome-screen){
+  display:flex !important; flex-direction:column !important; min-height:100dvh !important; background:transparent !important;
+}
+#root .welcome-screen.welcome-v3{ flex:0 0 auto !important; height:100dvh !important; min-height:0 !important; }
+#root .welcome-screen.welcome-v3 .welcome-panel{
+  height:100% !important; min-height:0 !important; justify-content:center !important;
+  padding:clamp(14px,2.2vh,26px) clamp(24px,7vw,96px) clamp(16px,2.6vh,40px) 24px !important;
+}
+#root .page-credit, #root .page-credit .app-credit, #root .page-credit .app-credit-link{
+  background:transparent !important; box-shadow:none !important; border:0 !important; backdrop-filter:none !important;
+}
+#root .page-credit{ flex:0 0 auto !important; margin:0 !important; padding:26px 0 30px !important; }
+html.theme-dark #root .page-credit, html.theme-dark #root .page-credit .app-credit-link{ color:rgba(255,255,255,.62) !important; }
+html:not(.theme-dark) #root .page-credit, html:not(.theme-dark) #root .page-credit .app-credit-link{ color:rgba(15,25,19,.48) !important; }
+
+/* headline: heavier, with room to breathe */
+#root .welcome-screen.welcome-v3 .welcome-intro{
+  margin-top:clamp(18px,4.2vh,56px) !important;
+  width:437px !important; max-width:100% !important;
+}
+#root .welcome-screen.welcome-v3 .welcome-intro h1{
+  font-family:"Alexandria","Cairo",sans-serif !important;
+  font-size:clamp(25px,4.3vh,39px) !important; font-weight:900 !important; line-height:1.34 !important; letter-spacing:0 !important; max-width:none !important;
+}
+/* the gradient text is painted with background-clip:text, so the element's own box is the
+   paint area: give the inline run padding so no descender falls outside it */
+#root .welcome-screen.welcome-v3 .welcome-intro h1 em{
+  padding:.08em .05em .18em !important; -webkit-box-decoration-break:clone !important; box-decoration-break:clone !important;
+}
+#root .welcome-screen.welcome-v3 .welcome-intro p{
+  font-size:clamp(13px,2.05vh,16.5px) !important; font-weight:400 !important; line-height:1.95 !important; max-width:500px !important;
+}
+
+/* cards: liquid-glass pane, filled round badge on top, centred stack, arrow on its own line */
+#root .welcome-screen.welcome-v3 .entry-cards{
+  grid-template-columns:repeat(2,minmax(0,248px)) !important; gap:18px !important; margin-top:clamp(10px,2.2vh,20px) !important;
+}
+#root .welcome-screen.welcome-v3 .entry-card{
+  align-items:center !important; text-align:center !important; gap:0 !important; min-height:0 !important;
+  padding:clamp(16px,2.6vh,30px) clamp(16px,2vw,24px) clamp(12px,2vh,24px) !important;
+  border-radius:28px !important; border:1px solid transparent !important;
+  background: linear-gradient(180deg,var(--card-fill-a),var(--card-fill-b)) padding-box,
+              linear-gradient(155deg,var(--edge-a) 0%,var(--edge-b) 46%,var(--edge-c) 100%) border-box !important;
+  box-shadow:
+    inset -9px -11px 24px -15px var(--glass-b),
+    inset 7px 9px 20px -16px var(--glass-t),
+    inset 0 0 0 1px var(--glass-edge) !important;
+  backdrop-filter:blur(16px) !important;
+}
+/* the inner shadow takes the card's own accent colour, soft and low */
+html.theme-dark #root .welcome-screen.welcome-v3 .entry-card-student{ --acc:63,220,143; --accA:.40; --accB:.20; }
+html.theme-dark #root .welcome-screen.welcome-v3 .entry-card-admin{ --acc:74,168,238; --accA:.42; --accB:.22; }
+html:not(.theme-dark) #root .welcome-screen.welcome-v3 .entry-card-student{ --acc:16,138,94; --accA:.30; --accB:.14; }
+html:not(.theme-dark) #root .welcome-screen.welcome-v3 .entry-card-admin{ --acc:42,124,190; --accA:.32; --accB:.16; }
+#root .welcome-screen.welcome-v3 .entry-card{
+  box-shadow:
+    inset -9px -11px 26px -14px rgba(var(--acc),var(--accA)),
+    inset 7px 9px 22px -16px rgba(var(--acc),var(--accB)),
+    inset 0 0 0 1px var(--glass-edge) !important;
+}
+#root .welcome-screen.welcome-v3 .entry-card:hover,
+#root .welcome-screen.welcome-v3 .entry-card:focus-visible{
+  transform:translateY(-3px) !important;
+  box-shadow:
+    inset -9px -11px 26px -11px rgba(var(--acc),var(--accA)),
+    inset 7px 9px 22px -14px rgba(var(--acc),var(--accB)),
+    inset 0 0 0 1px var(--glass-edge) !important;
+}
+#root .welcome-screen.welcome-v3 .entry-card-icon{
+  width:clamp(44px,6.3vh,58px) !important; height:clamp(44px,6.3vh,58px) !important;
+  border-radius:50% !important; margin:0 auto clamp(8px,1.4vh,14px) !important;
+  display:grid !important; place-items:center !important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.20), 0 6px 16px -10px rgba(0,0,0,.5) !important;
+}
+#root .welcome-screen.welcome-v3 .entry-card-admin .entry-card-icon{
+  background:linear-gradient(145deg,var(--badge-admin-a),var(--badge-admin-b)) !important; color:#fff !important;
+}
+#root .welcome-screen.welcome-v3 .entry-card strong{
+  font-size:clamp(15px,2.3vh,21px) !important; font-weight:800 !important; line-height:1.4 !important; letter-spacing:0 !important; margin-top:4px !important;
+}
+#root .welcome-screen.welcome-v3 .entry-card small,
+#root .welcome-screen.welcome-v3 .entry-card-student small{
+  font-size:clamp(12px,1.65vh,14.5px) !important; font-weight:400 !important; line-height:1.8 !important; letter-spacing:0 !important;
+  margin-top:clamp(6px,1.2vh,12px) !important; padding:0 4px !important;
+}
+#root .welcome-screen.welcome-v3 .entry-arrow,
+#root .welcome-screen.welcome-v3 .entry-card:not(.entry-card-student) .entry-arrow{
+  display:block !important; margin-top:auto !important; padding-top:clamp(10px,2vh,22px) !important;
+  font-size:clamp(11px,1.5vh,13.5px) !important; font-weight:600 !important; letter-spacing:.01em !important;
+}
+
+/* stats: same glass band as the cards */
+#root .welcome-screen.welcome-v3 .welcome-stats{
+  display:flex !important; align-items:center !important; justify-content:space-between !important;
+  gap:clamp(14px,3vw,30px) !important; margin-top:clamp(8px,1.9vh,18px) !important;
+  width:514px !important; max-width:100% !important; padding:clamp(9px,1.6vh,14px) clamp(18px,2.6vw,26px) !important;
+  border-radius:20px !important; border:1px solid transparent !important;
+  background: linear-gradient(180deg,var(--card-fill-a),var(--card-fill-b)) padding-box,
+              linear-gradient(155deg,var(--edge-a) 0%,var(--edge-b) 46%,var(--edge-c) 100%) border-box !important;
+  box-shadow:
+    inset -9px -11px 26px -14px rgba(var(--stat-acc),var(--accA)),
+    inset 7px 9px 22px -16px rgba(var(--stat-acc),var(--accB)),
+    inset 0 0 0 1px var(--glass-edge) !important;
+  backdrop-filter:blur(16px) !important;
+}
+
+/* light mode: the two entry cards carry no shadow (they go cloudy on white).
+   Everything else in the shadow system stays as it is. */
+/* light mode: the two entry cards and the stats card are flat - no shadow, no glow,
+   no drop-shadow filter and no border standing in for one. Everything else keeps its treatment. */
+html:not(.theme-dark) #root .welcome-screen.welcome-v3 .entry-card,
+html:not(.theme-dark) #root .welcome-screen.welcome-v3 .entry-card:hover,
+html:not(.theme-dark) #root .welcome-screen.welcome-v3 .entry-card:focus-visible,
+html:not(.theme-dark) #root .welcome-screen.welcome-v3 .welcome-stats{
+  filter:none !important; backdrop-filter:none !important;
+  border:0 !important; background:var(--card-fill-a) !important;
+  /* one neutral drop shadow, same on all three: dark, low opacity, soft.
+     no accent colour, no gradient ring, no blur behind the card. */
+  box-shadow:
+    0 18px 40px -20px rgba(12,24,18,.34),
+    0 6px 14px -6px rgba(12,24,18,.16) !important;
+}
+
+/* ================= phone: one theme, whole home screen in one viewport ================= */
+@media (max-width:760px){
+  /* one theme only on phones: the toggle goes away and the page stays dark */
+  #root .welcome-screen.welcome-v3 .theme-toggle{ display:none !important; }
+  html, body{ height:auto !important; overflow:visible !important; }
+  #root:has(> .welcome-screen){ height:auto !important; min-height:100dvh !important; display:flex !important; flex-direction:column !important; overflow:visible !important; }
+  #root .welcome-screen.welcome-v3{ flex:0 0 auto !important; height:100dvh !important; min-height:0 !important; overflow:hidden !important; }
+  #root .welcome-screen.welcome-v3 .welcome-panel{
+    min-height:0 !important; height:100% !important; padding:10px 14px 30px !important;
+    justify-content:center !important; gap:0 !important; overflow:hidden !important;
+  }
+  #root .page-credit{
+    height:auto !important; margin:0 !important; flex:0 0 auto !important;
+    padding:20px 0 26px !important; position:relative !important; z-index:6 !important; background:transparent !important;
+  }
+
+  #root .welcome-screen.welcome-v3 .welcome-brand img{ width:clamp(24px,4.2vh,32px) !important; height:clamp(24px,4.2vh,32px) !important; border-radius:10px !important; }
+  #root .welcome-screen.welcome-v3 .welcome-brand strong{ font-size:clamp(12.5px,2.2vh,15px) !important; }
+  #root .welcome-screen.welcome-v3 .welcome-brand span{ font-size:clamp(9px,1.7vh,11px) !important; }
+
+  /* the hero block gets a wider, taller scrim so nothing sits against its edge */
+  #root .welcome-screen.welcome-v3 .welcome-intro{ margin-top:clamp(10px,2.2vh,18px) !important; position:relative !important; }
+  #root .welcome-screen.welcome-v3 .welcome-intro::before{
+    content:"" !important; position:absolute !important; inset:-6px -20px -18px -20px !important; z-index:0 !important;
+    border-radius:24px !important;
+    background:radial-gradient(140% 130% at 80% 30%, color-mix(in srgb, var(--scrim) 78%, transparent) 0%, color-mix(in srgb, var(--scrim) 38%, transparent) 62%, transparent 100%) !important;
+    backdrop-filter:blur(7px) !important; -webkit-backdrop-filter:blur(7px) !important;
+    pointer-events:none !important;
+  }
+  #root .welcome-screen.welcome-v3 .welcome-intro > *{ position:relative !important; z-index:1 !important; }
+  #root .welcome-screen.welcome-v3 .welcome-semester{
+    font-size:clamp(9.5px,1.8vh,11.5px) !important; padding:clamp(3px,.7vh,5px) clamp(9px,2.6vw,13px) !important; gap:6px !important;
+  }
+  #root .welcome-screen.welcome-v3 .welcome-semester i{ width:6px !important; height:6px !important; }
+  #root .welcome-screen.welcome-v3 .welcome-intro h1{
+    font-size:clamp(17px,4.2vh,26px) !important; line-height:1.3 !important; margin-top:clamp(5px,1.3vh,11px) !important; letter-spacing:0 !important;
+  }
+  #root .welcome-screen.welcome-v3 .welcome-intro p{
+    font-size:clamp(11px,2.15vh,14px) !important; line-height:1.75 !important;
+    margin-top:clamp(4px,1.1vh,9px) !important; max-width:100% !important;
+  }
+
+  #root .welcome-screen.welcome-v3 .entry-cards{
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:clamp(8px,2.4vw,12px) !important; margin-top:clamp(8px,2.2vh,16px) !important; width:100% !important;
+  }
+  #root .welcome-screen.welcome-v3 .entry-card{
+    width:auto !important; margin-inline:0 !important; min-height:0 !important;
+    padding:clamp(12px,2vh,17px) clamp(9px,2.4vw,13px) clamp(10px,1.7vh,13px) !important;
+    border-radius:20px !important; gap:0 !important;
+  }
+  #root .welcome-screen.welcome-v3 .entry-card-icon{
+    width:clamp(30px,5.8vh,42px) !important; height:clamp(30px,5.8vh,42px) !important;
+    margin:0 auto clamp(5px,1.2vh,10px) !important;
+  }
+  #root .welcome-screen.welcome-v3 .entry-card-icon svg{ width:clamp(15px,3vh,21px) !important; height:clamp(15px,3vh,21px) !important; }
+  #root .welcome-screen.welcome-v3 .entry-card strong{ font-size:clamp(12.5px,2.25vh,16px) !important; line-height:1.35 !important; letter-spacing:0 !important; }
+  #root .welcome-screen.welcome-v3 .entry-card small,
+  #root .welcome-screen.welcome-v3 .entry-card-student small{
+    font-size:clamp(10px,1.95vh,12.5px) !important; line-height:1.6 !important; margin-top:clamp(4px,1vh,8px) !important; padding:0 !important;
+  }
+  #root .welcome-screen.welcome-v3 .entry-arrow,
+  #root .welcome-screen.welcome-v3 .entry-card:not(.entry-card-student) .entry-arrow{
+    font-size:clamp(9px,1.7vh,11px) !important; padding-top:clamp(6px,1.2vh,10px) !important; margin-top:auto !important;
+  }
+
+  #root .welcome-screen.welcome-v3 .welcome-stats{
+    margin-top:clamp(7px,1.8vh,14px) !important; gap:clamp(8px,3vw,16px) !important;
+    width:100% !important; padding:clamp(7px,1.4vh,11px) clamp(10px,3vw,16px) !important; border-radius:16px !important;
+  }
+  #root .welcome-screen.welcome-v3 .welcome-stats strong{ font-size:clamp(13px,2.5vh,18px) !important; }
+  #root .welcome-screen.welcome-v3 .welcome-stats span{ font-size:clamp(8.5px,1.55vh,11px) !important; margin-top:0 !important; }
+}
+
+/* badge illustrations: circular art replaces the two inline SVG icons */
+#root .welcome-screen.welcome-v3 .entry-card-icon{ overflow:hidden !important; }
+#root .welcome-screen.welcome-v3 .entry-card-icon .entry-badge{
+  width:100% !important; height:100% !important; display:block !important;
+  border-radius:50% !important; object-fit:cover !important;
+}
+
+/* credit sits below the fold in its own dark grey band: the wordmark and the heart
+   must read against it in both themes and over the photo, so the band is dark
+   whatever the page theme is. */
+#root .page-credit{
+  background: #16191a !important;
+  padding: 20px 0 24px !important;
+  border-top: 1px solid rgba(255,255,255,.06) !important;
+}
+html.theme-dark #root .page-credit{ background: #101413 !important; }
+#root .page-credit .app-credit,
+#root .page-credit .app-credit-link,
+html.theme-dark #root .page-credit,
+html.theme-dark #root .page-credit .app-credit-link,
+html:not(.theme-dark) #root .page-credit,
+html:not(.theme-dark) #root .page-credit .app-credit-link{
+  color: rgba(255,255,255,.92) !important;
+}
+#root .page-credit .app-credit-by{ color: rgba(255,255,255,.55) !important; }
+#root .page-credit .app-credit-name{ color: #ffffff !important; }

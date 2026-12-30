@@ -33,6 +33,7 @@ import {
 import HallsPanel, { HALL_NAMES, hallsForDepartment } from "./halls";
 import "./index.css";
 import "./v3.css";
+import "./preview-home.css";
 
 const supabaseUrl = process.env.REACT_APP_SUPABASE_URL;
 const supabaseKey = process.env.REACT_APP_SUPABASE_PUBLISHABLE_KEY;
@@ -1242,13 +1243,13 @@ function App() {
           </div>
           <div className="entry-cards">
             <button className="entry-card entry-card-student" type="button" onClick={() => setShowStudentPortal(true)}>
-              <span className="entry-card-icon"><GraduationCap size={30} /></span>
+              <span className="entry-card-icon"><img className="entry-badge" src={`${process.env.PUBLIC_URL}/badge-student-2.png`} alt="" /></span>
               <strong>طالب</strong>
               <small>تصفح الجداول بدون تسجيل</small>
               <span className="entry-arrow">ابدأ الآن ←</span>
             </button>
             <button className="entry-card entry-card-admin" type="button" onClick={() => setShowAdminLogin(true)}>
-              <span className="entry-card-icon"><Users size={28} /></span>
+              <span className="entry-card-icon"><img className="entry-badge" src={`${process.env.PUBLIC_URL}/badge-admin-2.png`} alt="" /></span>
               <strong>مسؤول</strong>
               <small>إدارة المحاضرات والقاعات</small>
               <span className="entry-arrow">تسجيل الدخول ←</span>
