@@ -64,26 +64,32 @@
         <h1>EduSchedule</h1>
         <p class="intro-tag">جدول محاضراتك في مكان واحد</p>
         <div class="intro-team"><span>عمر محمد</span><span>يوسف جمال</span><span>عمرو خالد</span></div>
-        <div class="intro-sup"><em>تحت إشراف</em><span>د. ياسمين الكحكي</span><span>د. دعاء عبد المحسن</span><span>د. سعد حسن</span></div>
+        <div class="intro-sup"><em>تحت إشراف</em><div class="sup-names"><span>د. ياسمين الكحكي</span><span>د. دعاء عبد المحسن</span><span>د. سعد حسن</span></div></div>
         <button type="button" id="intro-start">ابدأ الرحلة</button>
       </div>
     </div>
     <style>
-      #intro-splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;
+      #intro-splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+        padding:clamp(26px,5.5vh,58px) 20px;
         background:radial-gradient(120% 90% at 50% 0%,#0e7a58 0%,#073b2c 45%,#04211a 100%);color:#fff;direction:rtl;
         font-family:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;opacity:1;transition:opacity .42s ease}
       #intro-splash.is-closing{opacity:0;pointer-events:none}
-      #intro-splash .intro-card{max-width:560px;text-align:center}
-      #intro-splash .intro-kicker{display:inline-block;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);
-        font-size:13px;letter-spacing:.02em;color:#d7f5e7}
-      #intro-splash h1{margin:16px 0 6px;font-size:clamp(30px,6vw,46px);line-height:1.15;letter-spacing:-.01em}
-      #intro-splash .intro-tag{margin:0 0 22px;font-size:clamp(14px,2.4vw,17px);color:#c8e9da}
-      #intro-splash .intro-team{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;font-size:clamp(14px,2.3vw,16px);font-weight:600}
-      #intro-splash .intro-team span{padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.08)}
-      #intro-splash .intro-sup{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin-top:20px;font-size:clamp(13px,2.1vw,15px);color:#c8e9da}
-      #intro-splash .intro-sup em{font-style:normal;opacity:.75}
-      #intro-splash button{margin-top:28px;padding:12px 26px;border-radius:12px;border:0;cursor:pointer;
-        background:#fff;color:#073b2c;font-size:16px;font-weight:700;font-family:inherit}
+      #intro-splash .intro-card{width:100%;max-width:560px;text-align:center;display:flex;flex-direction:column;align-items:center}
+      #intro-splash .intro-kicker{display:inline-block;padding:7px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);
+        font-size:clamp(12.5px,3.4vw,13.5px);letter-spacing:.02em;color:#d7f5e7}
+      #intro-splash h1{margin:clamp(14px,2.3vh,20px) 0 clamp(4px,0.7vh,8px);font-size:clamp(34px,9.4vw,46px);line-height:1.12;letter-spacing:-.01em}
+      #intro-splash .intro-tag{margin:0 0 clamp(20px,3.2vh,30px);font-size:clamp(14px,3.9vw,17px);color:#c8e9da}
+      #intro-splash .intro-team{display:flex;flex-wrap:wrap;gap:clamp(8px,2.4vw,18px);justify-content:center;
+        font-size:clamp(14px,3.7vw,16px);font-weight:600}
+      #intro-splash .intro-team span{padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.08)}
+      #intro-splash .intro-sup{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.5vh,12px);
+        margin-top:clamp(22px,3.8vh,34px);color:#c8e9da}
+      #intro-splash .intro-sup em{font-style:normal;opacity:.75;font-size:clamp(12.5px,3.4vw,15px)}
+      /* the three supervisors scale with the viewport so they stay on one line: no orphaned name */
+      #intro-splash .sup-names{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,3.2vw,20px);
+        font-size:clamp(10.5px,2.95vw,15px);line-height:1.55;white-space:nowrap}
+      #intro-splash button{margin-top:clamp(26px,4.2vh,38px);padding:14px 32px;border-radius:12px;border:0;cursor:pointer;
+        background:#fff;color:#073b2c;font-size:clamp(15px,3.9vw,17px);font-weight:700;font-family:inherit;min-width:190px}
       #intro-splash button:focus-visible{outline:3px solid #9be3c2;outline-offset:3px}
     </style>
     <script>
