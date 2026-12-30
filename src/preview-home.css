@@ -308,3 +308,7 @@
 /* a department with no lectures yet says so once, instead of a row of zeros */
 #root .stat-card-empty{ grid-column:1 / -1 !important; background:transparent !important; box-shadow:none !important; border:1px dashed rgba(255,255,255,.22) !important; }
 #root .stat-card-empty .stat-text strong{ font-size:17px !important; }
+
+/* dashboard stat labels: the numbers he points at on a projector */
+#root .stat-text span{ font-size:clamp(12px,1.5vh,13px) !important; }
+#root .stat-text small{ font-size:clamp(11px,1.35vh,12px) !important; }
