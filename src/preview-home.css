@@ -285,3 +285,9 @@
 #root .welcome-screen.welcome-v3:has(.welcome-login) .welcome-login{
   max-height:none !important; overflow:visible !important;
 }
+
+/* light mode: the card link was #108a5e at 11.5px, 4.25:1 on white - under AA.
+   #0a7a52 measures 5.22:1 on the card surface, same hue, still clearly green. */
+#root .welcome-screen.welcome-v3:not(.dark-mode) .entry-card .entry-arrow{
+  color: #0a7a52 !important;
+}
