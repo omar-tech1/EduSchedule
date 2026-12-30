@@ -74,6 +74,7 @@ function Credit({ className = "" }) {
           </svg>
         </span>
       </a>
+      <span className="app-credit-copy">© جميع الحقوق محفوظة لكلية التربية النوعية</span>
     </p>
   );
 }
