@@ -304,3 +304,7 @@
 
 /* the empty state states the fact once, plainly, with the way out beside it */
 #root .empty-state .empty-note{ margin:0 0 6px !important; font-size:15px !important; font-weight:600 !important; line-height:1.6 !important; }
+
+/* a department with no lectures yet says so once, instead of a row of zeros */
+#root .stat-card-empty{ grid-column:1 / -1 !important; background:transparent !important; box-shadow:none !important; border:1px dashed rgba(255,255,255,.22) !important; }
+#root .stat-card-empty .stat-text strong{ font-size:17px !important; }

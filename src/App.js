@@ -1016,6 +1016,11 @@ function App() {
     URL.revokeObjectURL(url);
   }
 
+  const scopedLectures = lectures.filter(
+    (lecture) => !adminDepartmentChoice || lecture.department === adminDepartmentChoice
+  );
+  const scopedEmpty = Boolean(adminDepartmentChoice) && scopedLectures.length === 0;
+
   const departmentsCount = new Set(
     lectures.map((lecture) => lecture.department)
   ).size;
@@ -1499,14 +1504,14 @@ function App() {
           </section>
 
           {dataLoading && (activePage === "نظرة عامة" || activePage === "المحاضرات") && <StatsSkeleton />}
-          {!dataLoading && (activePage === "نظرة عامة" || activePage === "المحاضرات") && <section className="stats-grid">
+          {!dataLoading && (activePage === "نظرة عامة" || activePage === "المحاضرات") && (scopedEmpty ? <section className="stats-grid"><article className="stat-card stat-card-empty"><div className="stat-text"><span>{adminDepartmentChoice}{adminYearChoice ? ` · الفرقة ${adminYearChoice}` : ""}</span><strong>سيتم إضافة الجدول قريبًا</strong><small>لسه مفيش محاضرات متسجلة للقسم ده</small></div></article></section> : <section className="stats-grid">
             <article className="stat-card">
               <div className="stat-icon purple">
                 <CalendarDays size={23} />
               </div>
               <div className="stat-text">
                 <span>إجمالي المحاضرات</span>
-                <strong>{lectures.filter((lecture) => !adminDepartmentChoice || lecture.department === adminDepartmentChoice).length}</strong>
+                <strong>{scopedLectures.length}</strong>
                 <small>محاضرة مسجلة</small>
               </div>
             </article>
@@ -1529,7 +1534,7 @@ function App() {
               <div className="stat-text">
                 <span>المدرجات المستخدمة</span>
                 <strong>{hallsCount}</strong>
-                <small>مدرجات مسجلة</small>
+                <small>مدرجات مستخدمة في الكلية</small>
               </div>
             </article>
 
@@ -1542,10 +1547,10 @@ function App() {
                 <strong>
                   {new Set(lectures.map((lecture) => lecture.doctor)).size}
                 </strong>
-                <small>دكاترة مسجلون</small>
+                <small>أعضاء هيئة التدريس في الكلية</small>
               </div>
             </article>
-          </section>}
+          </section>)}
 
           {activePage === "نظرة عامة" && (
             <section className="dash-extra">
