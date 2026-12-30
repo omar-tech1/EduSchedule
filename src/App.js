@@ -1523,7 +1523,7 @@ function App() {
               <div className="stat-text">
                 <span>الأقسام النشطة</span>
                 <strong>{departmentsCount}</strong>
-                <small>أقسام لديها محاضرات في الكلية</small>
+                <small>أقسام نشطة في الكلية</small>
               </div>
             </article>
 
