@@ -74,6 +74,12 @@
       (function () {
         var splash = document.getElementById("intro-splash");
         if (!splash) return;
+        /* once per browser session: a fresh visit gets the intro, a reload or a
+           return inside the same session does not play it again */
+        var KEY = "eduschedule-intro-seen", seen = false;
+        try { seen = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
+        if (seen) { if (splash.parentNode) splash.parentNode.removeChild(splash); return; }
+        try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
         var done = false;
         function close() {
           if (done) return;
