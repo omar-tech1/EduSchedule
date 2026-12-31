@@ -59,7 +59,7 @@
       To create a production bundle, use `npm run build` or `yarn build`.
     -->
   <div id="intro-splash" role="dialog" aria-label="EduSchedule — مشروع التخرج">
-      <iframe id="intro-frame" src="%PUBLIC_URL%/intro.html" title="مشروع التخرج — EduSchedule" allowtransparency="true"></iframe>
+      <iframe id="intro-frame" src="%PUBLIC_URL%/intro.html?v=2" title="مشروع التخرج — EduSchedule" allowtransparency="true"></iframe>
     </div>
     <style>
       /* The graduation intro, exactly as it is on eduschedule-intro.vercel.app: the page is
@@ -88,6 +88,17 @@
           setTimeout(function () { if (splash && splash.parentNode) splash.parentNode.removeChild(splash); }, 460);
         }
         window.addEventListener("message", function (e) { if (e && e.data === "eduschedule-intro-done") close(); });
+        /* Belt and braces: if the frame ever loads a second time — because the page inside it
+           navigated, reloaded, or a stale cached copy tried to send the visitor elsewhere —
+           take the frame away instead of letting a second intro play. */
+        var frame = document.getElementById("intro-frame"), loads = 0;
+        if (frame) frame.addEventListener("load", function () {
+          loads++;
+          try {
+            var href = frame.contentWindow.location.href;
+            if (loads > 1 || href.indexOf("/intro.html") === -1) close();
+          } catch (e) { close(); }
+        });
         setTimeout(close, 26000);
       })();
     </script>

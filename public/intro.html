@@ -323,7 +323,7 @@ const CONFIG = { target: "https://omar-tech1.github.io/EduSchedule/", holdMs: 10
         reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let timer=null, done=false;
   function reveal(instant){ if(done) return; done=true; clearTimeout(timer); stage.classList.add('out');
-    setTimeout(()=>{ try{ parent.postMessage("eduschedule-intro-done","*"); }catch(e){ location.replace(CONFIG.target); } }, instant?260:(reduced?200:CONFIG.fadeMs)); }
+    setTimeout(()=>{ try{ parent.postMessage("eduschedule-intro-done","*"); }catch(e){} }, instant?260:(reduced?200:CONFIG.fadeMs)); }
   function start(){ done=false; stage.classList.remove('out','enter'); bar.style.animation='none';
     void stage.offsetWidth; bar.style.animation=''; stage.classList.add('enter');
     clearTimeout(timer); timer=setTimeout(reveal, CONFIG.holdMs); }
