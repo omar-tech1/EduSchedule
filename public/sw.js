@@ -20,6 +20,20 @@ self.addEventListener("push", (event) => {
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
+/* The browser can rotate or drop a subscription on its own. Subscribe again with the same
+   key so notifications keep arriving; the next visit to the app writes the new endpoint to
+   the database, which is what the sender reads. */
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil((async () => {
+    try {
+      const old = event.oldSubscription;
+      const key = old && old.options && old.options.applicationServerKey;
+      if (!key) return;
+      await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    } catch (e) { /* the next visit to the app repairs it instead */ }
+  })());
+});
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const target = (event.notification.data && event.notification.data.url) || "./";
