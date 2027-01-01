@@ -34,7 +34,7 @@ import HallsPanel, { HALL_NAMES, hallsForDepartment } from "./halls";
 import "./index.css";
 import "./v3.css";
 import "./preview-home.css";
-import { pushSupported, subscribeStudent, notifyScheduleChange } from "./push";
+import { pushSupported, subscribeStudent, syncStudentSubscription, notifyScheduleChange } from "./push";
 
 const supabaseUrl = process.env.REACT_APP_SUPABASE_URL;
 const supabaseKey = process.env.REACT_APP_SUPABASE_PUBLISHABLE_KEY;
@@ -735,6 +735,23 @@ function App() {
     });
     return () => listener.subscription.unsubscribe();
   }, []);
+
+  /* Coming back to a schedule you already opted into should never need a second click:
+     Chrome can drop a push subscription on its own, and a send that found the old
+     endpoint dead prunes its row. Re-check quietly and put both back. It never asks
+     for permission again, and it does nothing at all for a student who never opted in. */
+  useEffect(() => {
+    if (!pushSupported() || !studentSearched || !studentLectures.length) return undefined;
+    let cancelled = false;
+    syncStudentSubscription(supabase, studentDepartment, studentYear).then((result) => {
+      if (cancelled) return;
+      if (result.ok) setPushState("on");
+      else if (result.reason === "denied") setPushState("denied");
+      else if (result.reason === "unsupported") setPushState("unsupported");
+      else if (result.reason === "error" || result.reason === "store") setPushState("error");
+    });
+    return () => { cancelled = true; };
+  }, [studentSearched, studentDepartment, studentYear, studentLectures.length]);
 
   useEffect(() => {
     const scopedDepartment = headDepartment;
