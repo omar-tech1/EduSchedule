@@ -748,3 +748,32 @@
   /* the signature credit keeps its own band at the foot, clear of the content above it */
   #root .page-credit { height: 56px !important; margin-top: -56px !important; }
 }
+
+/* The professor is the course name; the معيد sits on a smaller line under him. */
+#root .v3-screen .student-lecture-card .lecture-assistant,
+#root .v3-screen .admin-lecture-card .lecture-assistant {
+  font-size: 8.5px !important;
+  line-height: 1.55 !important;
+  color: var(--mu) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#root .v3-screen .student-lecture-card .lecture-role-tag,
+#root .v3-screen .admin-lecture-card .lecture-role-tag {
+  justify-self: center;
+  font-size: 8px !important;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.7;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--okbg) !important;
+  color: var(--pr) !important;
+}
+#root .v3-screen .student-day-lecture .lecture-role-tag,
+#root .v3-screen .admin-day-lecture .lecture-role-tag {
+  font-size: 9px !important;
+  font-style: normal;
+  font-weight: 800;
+}

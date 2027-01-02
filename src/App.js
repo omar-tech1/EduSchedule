@@ -119,6 +119,7 @@ const SCHEDULE_SLOTS = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "1
 const EMPTY_FORM = {
   name: "",
   doctor: "",
+  assistant: "",
   department: "تكنولوجيا التعليم",
   studyYear: "الأولى",
   hall: HALL_NAMES[0],
@@ -126,6 +127,104 @@ const EMPTY_FORM = {
   startTime: "08:00",
   endTime: "10:00",
 };
+
+/* A lecture row keeps every name in one string, for example
+   "ا.م.د/ سعد حسن – م/ محمد عماد". These helpers read that string apart so the schedule can
+   show who is the professor and who is the معيد, and so the same person written two ways
+   counts once. Nothing here changes what is stored. */
+const INSTRUCTOR_SEPARATOR = " – ";
+const INSTRUCTOR_SPLIT = /\s*[–—]\s*|\s+-\s+/;
+const ASSISTANT_MARK = /^\s*(?:م\s*[\/\.]|معيد)\s*/;
+const PROFESSOR_MARK = /^\s*(?:(?:أ|ا|إ)\s*[\/\.]?\s*م\s*[\/\.]?\s*د|(?:أ|ا|إ)\s*[\/\.]\s*د|د\s*[\/\.])\s*[\/\.]?\s*/;
+
+function instructorName(part) {
+  const mark = part.match(ASSISTANT_MARK) || part.match(PROFESSOR_MARK);
+  return (mark ? part.slice(mark[0].length) : part).trim() || part.trim();
+}
+
+function personKey(name) {
+  return String(name || "")
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/[^\u0621-\u064A\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function parseInstructor(raw) {
+  const text = String(raw || "").replace(/\u00a0/g, " ").trim();
+  const parts = text.split(INSTRUCTOR_SPLIT)
+    .map((part) => part.trim())
+    .filter((part) => part && !/^[-–—]+$/.test(part));
+  const people = parts.map((part) => ({
+    label: part,
+    name: instructorName(part),
+    role: ASSISTANT_MARK.test(part) ? "assistant" : "professor",
+  }));
+  const professors = people.filter((person) => person.role === "professor");
+  const assistants = people.filter((person) => person.role === "assistant");
+  const main = professors.length
+    ? professors.map((person) => person.label).join(" و ")
+    : assistants.length
+      ? assistants.map((person) => person.name).join(" و ")
+      : "عضو هيئة التدريس";
+  const assistantLine = professors.length && assistants.length
+    ? `معيد: ${assistants.map((person) => person.name).join(" و ")}`
+    : "";
+  return {
+    people,
+    professors,
+    assistants,
+    main,
+    assistantLine,
+    onlyAssistant: !professors.length && assistants.length > 0,
+  };
+}
+
+function buildInstructor(professor, assistant) {
+  const lead = String(professor || "").trim();
+  const helper = String(assistant || "").trim().replace(ASSISTANT_MARK, "").trim();
+  if (!helper) return lead;
+  return lead ? `${lead}${INSTRUCTOR_SEPARATOR}م/ ${helper}` : `م/ ${helper}`;
+}
+
+function sharedPersonBetween(first, second) {
+  const keys = new Set(parseInstructor(first).people.map((person) => personKey(person.name)));
+  return parseInstructor(second).people.find((person) => keys.has(personKey(person.name))) || null;
+}
+
+function personOptions(list) {
+  const seen = new Map();
+  list.forEach((lecture) => parseInstructor(lecture.doctor).people.forEach((person) => {
+    const key = personKey(person.name);
+    if (key && !seen.has(key)) seen.set(key, person.name);
+  }));
+  return [...seen.entries()].map(([key, name]) => ({ key, name })).sort((a, b) => a.name.localeCompare(b.name, "ar"));
+}
+
+function lectureHasPerson(lecture, key) {
+  return parseInstructor(lecture.doctor).people.some((person) => personKey(person.name) === key);
+}
+
+/* The schedule shows the professor as the course name and the معيد on a smaller line under it.
+   A course that only has a معيد keeps his name with a small tag. */
+function InstructorLines({ raw }) {
+  const view = parseInstructor(raw);
+  return (
+    <>
+      <span>{view.main}</span>
+      {view.assistantLine && <span className="lecture-assistant">{view.assistantLine}</span>}
+      {view.onlyAssistant && <em className="lecture-role-tag">معيد</em>}
+    </>
+  );
+}
+
+function InstructorInline({ raw }) {
+  const view = parseInstructor(raw);
+  const extra = view.assistantLine ? ` · ${view.assistantLine}` : (view.onlyAssistant ? " · معيد" : "");
+  return <>{view.main}{extra}</>;
+}
 
 function mapDbLecture(row) {
   return {
@@ -156,7 +255,7 @@ async function toDbLecture(lecture) {
   ]);
   return {
     title: lecture.name.trim(),
-    instructor: lecture.doctor.trim(),
+    instructor: buildInstructor(lecture.doctor, lecture.assistant),
     department_id,
     study_year: lecture.studyYear,
     hall_id,
@@ -360,7 +459,7 @@ async function exportScheduleImage(lectures, title) {
       let ty = cy + (laneH - 8) / 2 - ((total - 1) * lineH) / 2 + (nameLines.length > 1 ? -1 : 0);
       nameLines.forEach((line) => { ctx.fillText(line, cx, ty); ty += lineH; });
       ctx.fillStyle = "#6f8277"; ctx.font = font(12);
-      ctx.fillText(fit(lecture.doctor || "عضو هيئة التدريس", textW), cx, ty); ty += lineH - 1;
+      ctx.fillText(fit(parseInstructor(lecture.doctor).main, textW), cx, ty); ty += lineH - 1;
       ctx.fillText(fit(lecture.hall || "", textW), cx, ty);
     });
     y += rowH;
@@ -859,6 +958,9 @@ function App() {
   }
 
   function validateLecture(candidate, excludedId = null) {
+    if (!String(candidate.doctor || "").trim() && !String(candidate.assistant || "").trim()) {
+      return "اكتب اسم الدكتور أو اسم المعيد.";
+    }
     const start = timeToMinutes(candidate.startTime);
     const end = timeToMinutes(candidate.endTime);
     if (start < 8 * 60 || end > 18 * 60 || end <= start) {
@@ -868,8 +970,9 @@ function App() {
     const overlaps = lectures.filter((lecture) => lecture.id !== excludedId && lecture.day === candidate.day && timesOverlap(lecture, candidate));
     const hallConflict = overlaps.find((lecture) => lecture.hall === candidate.hall);
     if (hallConflict) return `${candidate.hall} محجوز بالفعل من ${formatTime(hallConflict.startTime)} إلى ${formatTime(hallConflict.endTime)}.`;
-    const doctorConflict = overlaps.find((lecture) => lecture.doctor.trim().toLowerCase() === candidate.doctor.trim().toLowerCase());
-    if (doctorConflict && candidate.doctor.trim()) return "الدكتور مرتبط بمحاضرة أخرى في نفس الوقت.";
+    const candidateNames = buildInstructor(candidate.doctor, candidate.assistant);
+    const personConflict = overlaps.find((lecture) => lecture.doctor.trim() && sharedPersonBetween(candidateNames, lecture.doctor));
+    if (personConflict) return "عضو هيئة التدريس مرتبط بمحاضرة أخرى في نفس الوقت.";
     const cohortConflict = overlaps.find((lecture) => lecture.department === candidate.department && lecture.studyYear === candidate.studyYear);
     if (cohortConflict) return "هذه الفرقة لديها محاضرة أخرى في نفس الوقت.";
     return "";
@@ -1051,9 +1154,11 @@ function App() {
   ).size;
 
   function editLecture(lecture) {
+    const parsedNames = parseInstructor(lecture.doctor);
     setForm({
       name: lecture.name,
-      doctor: lecture.doctor,
+      doctor: parsedNames.professors.map((person) => person.label).join(INSTRUCTOR_SEPARATOR),
+      assistant: parsedNames.assistants.map((person) => person.name).join(" و "),
       department: lecture.department,
       studyYear: lecture.studyYear || "الأولى",
       hall: lecture.hall,
@@ -1103,14 +1208,30 @@ function App() {
   lectures.forEach((a, i) => lectures.slice(i + 1).forEach((b) => {
     if (a.day !== b.day || !timesOverlap(a, b)) return;
     if (a.hall === b.hall) conflicts.push({ key: `h${a.id}-${b.id}`, text: `${a.hall} محجوز لمحاضرتين يوم ${a.day}: ${a.name} و${b.name}` });
-    else if (a.doctor && a.doctor.trim().toLowerCase() === b.doctor.trim().toLowerCase()) conflicts.push({ key: `d${a.id}-${b.id}`, text: `${a.doctor} لديه محاضرتان في نفس الوقت يوم ${a.day}: ${a.name} و${b.name}` });
+    else {
+      const shared = a.doctor && b.doctor ? sharedPersonBetween(a.doctor, b.doctor) : null;
+      if (shared) conflicts.push({ key: `d${a.id}-${b.id}`, text: `${shared.name} لديه محاضرتان في نفس الوقت يوم ${a.day}: ${a.name} و${b.name}` });
+    }
   }));
 
-  const doctorRows = [...new Set(lectures.map((l) => l.doctor.trim()).filter(Boolean))].sort().map((name) => {
-    const items = lectures.filter((l) => l.doctor.trim() === name)
-      .sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.startTime.localeCompare(b.startTime));
-    return { name, items, busyNow: items.some((l) => getLectureStatus(l, nowInfo) === "now") };
-  });
+  /* One card per person: rows that write the same professor differently used to split his
+     schedule across several cards. */
+  const doctorRows = (() => {
+    const byPerson = new Map();
+    lectures.forEach((lecture) => parseInstructor(lecture.doctor).people.forEach((person) => {
+      const key = personKey(person.name);
+      if (!key) return;
+      if (!byPerson.has(key)) byPerson.set(key, { key, name: person.name, role: person.role, items: [] });
+      const entry = byPerson.get(key);
+      if (person.role === "professor") entry.role = "professor";
+      if (!entry.items.some((item) => item.id === lecture.id)) entry.items.push(lecture);
+    }));
+    return [...byPerson.values()].map((entry) => ({
+      ...entry,
+      items: entry.items.sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.startTime.localeCompare(b.startTime)),
+      busyNow: entry.items.some((lecture) => getLectureStatus(lecture, nowInfo) === "now"),
+    })).sort((a, b) => a.name.localeCompare(b.name, "ar"));
+  })();
 
   const formValidationMessage = showForm ? validateLecture(form, editingId) : "";
   const hallAvailability = new Map(HALLS.map((hall) => [
@@ -1193,7 +1314,7 @@ function App() {
                             {studentLectures.filter((item) => item.day === day && matchesStudentQuery(item, studentQuery)).map((lecture) => (
                                 <article className={`student-lecture-card ${getLectureStatus(lecture, nowInfo) === "now" ? "is-now" : ""}`} key={lecture.id} style={getSchedulePlacement(lecture)}>
                                   <strong>{lecture.name}</strong>
-                                  <span>{lecture.doctor || "عضو هيئة التدريس"}</span>
+                                  <InstructorLines raw={lecture.doctor} />
                                   <small>{lecture.hall}</small>
                                 </article>
                             ))}
@@ -1211,7 +1332,7 @@ function App() {
                           {dayLectures.length ? <div className="student-day-list">
                             {dayLectures.map((lecture) => <div className={`student-day-lecture ${getLectureStatus(lecture, nowInfo) === "now" ? "is-now" : ""}`} key={lecture.id}>
                               <time>{formatTime(lecture.startTime)} – {formatTime(lecture.endTime)}</time>
-                              <div><strong>{lecture.name}</strong><span>{lecture.doctor || "عضو هيئة التدريس"} · {lecture.hall}</span></div>
+                              <div><strong>{lecture.name}</strong><span><InstructorInline raw={lecture.doctor} /> · {lecture.hall}</span></div>
                             </div>)}
                           </div> : <p className="student-day-empty">لا توجد محاضرات</p>}
                         </article>
@@ -1228,9 +1349,9 @@ function App() {
                     <div className="doctor-schedule"><h4>جدول دكتور</h4>
                       <select value={doctorChoice} onChange={(e) => setDoctorChoice(e.target.value)} aria-label="اختر الدكتور">
                         <option value="">اختر الدكتور</option>
-                        {[...new Set(allLectures.map((l) => l.doctor).filter(Boolean))].sort().map((doctor) => <option key={doctor} value={doctor}>{doctor}</option>)}
+                        {personOptions(allLectures).map((person) => <option key={person.key} value={person.key}>{person.name}</option>)}
                       </select>
-                      {doctorChoice && <ul>{allLectures.filter((l) => l.doctor === doctorChoice).sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.startTime.localeCompare(b.startTime)).map((l) => <li key={l.id}>{l.day} · {formatTime(l.startTime)} – {formatTime(l.endTime)} · {l.name} · {l.hall}</li>)}</ul>}
+                      {doctorChoice && <ul>{allLectures.filter((l) => lectureHasPerson(l, doctorChoice)).sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.startTime.localeCompare(b.startTime)).map((l) => <li key={l.id}>{l.day} · {formatTime(l.startTime)} – {formatTime(l.endTime)} · {l.name} · {l.hall}</li>)}</ul>}
                     </div>
                   </section>
                 </div>              ) : <div className="empty-state"><CalendarDays size={30} /><p className="empty-note">سيتم إضافة الجدول قريبًا</p><button className="secondary-button" type="button" onClick={() => setStudentSearched(false)}>اختر قسم أو فرقة تانية</button></div>}
@@ -1579,7 +1700,7 @@ function App() {
               <div className="stat-text">
                 <span>أعضاء هيئة التدريس</span>
                 <strong>
-                  {new Set(lectures.map((lecture) => lecture.doctor)).size}
+                  {doctorRows.length}
                 </strong>
                 <small>أعضاء هيئة التدريس في الكلية</small>
               </div>
@@ -1641,7 +1762,7 @@ function App() {
               {dataLoading ? <DoctorsSkeleton /> : doctorRows.length ? <div className="doctors-grid">
                 {doctorRows.map((d) => <article key={d.name} className="doctor-card">
                   <header><span className="hall-icon"><UserRound size={20} /></span><h3>{d.name}</h3><em className={`hall-pill ${d.busyNow ? "busy" : "free"}`}>{d.busyNow ? "في محاضرة الآن" : "متاح الآن"}</em></header>
-                  <p>{d.items.length} محاضرة في الأسبوع</p>
+                  <p>{d.items.length} محاضرة في الأسبوع{d.role === "assistant" ? " · معيد" : ""}</p>
                   <ul>{d.items.map((l) => <li key={l.id}>{l.day} · {formatTime(l.startTime)} – {formatTime(l.endTime)} · {l.name} · {l.hall}</li>)}</ul>
                 </article>)}
               </div> : <div className="empty-state"><UserRound size={30} /><strong>مفيش دكاترة مسجلين</strong></div>}
@@ -1769,7 +1890,7 @@ function App() {
                               {dayLectures.map((lecture) => (
                                 <article className={`admin-lecture-card ${getLectureStatus(lecture, nowInfo) === "now" ? "is-now" : ""}`} key={lecture.id}>
                                   <strong>{lecture.name}</strong>
-                                  <span>{lecture.doctor || "عضو هيئة التدريس"}</span>
+                                  <InstructorLines raw={lecture.doctor} />
                                   <small>{lecture.hall}</small>
                                   <div className="admin-lecture-actions">
                                     <button className="icon-button edit-action" onClick={() => editLecture(lecture)} title="تعديل المحاضرة" aria-label={`تعديل ${lecture.name}`}><Pencil size={14} /></button>
@@ -1794,7 +1915,7 @@ function App() {
                           {dayLectures.map((lecture) => (
                             <div className={`admin-day-lecture ${getLectureStatus(lecture, nowInfo) === "now" ? "is-now" : ""}`} key={lecture.id}>
                               <time>{formatTime(lecture.startTime)} – {formatTime(lecture.endTime)}</time>
-                              <div><strong>{lecture.name}</strong><span>{lecture.doctor || "عضو هيئة التدريس"} · {lecture.hall}</span></div>
+                              <div><strong>{lecture.name}</strong><span><InstructorInline raw={lecture.doctor} /> · {lecture.hall}</span></div>
                               <div className="admin-lecture-actions">
                                 <button className="icon-button edit-action" onClick={() => editLecture(lecture)} title="تعديل المحاضرة" aria-label={`تعديل ${lecture.name}`}><Pencil size={14} /></button>
                                 <button className="icon-button delete-action" onClick={() => deleteLecture(lecture.id)} title="حذف المحاضرة" aria-label={`حذف ${lecture.name}`}><Trash2 size={14} /></button>
@@ -1819,9 +1940,9 @@ function App() {
               <div className="doctor-schedule"><h4>جدول دكتور</h4>
                 <select value={doctorChoice} onChange={(e) => setDoctorChoice(e.target.value)} aria-label="اختر الدكتور">
                   <option value="">اختر الدكتور</option>
-                  {[...new Set(lectures.map((l) => l.doctor).filter(Boolean))].sort().map((doctor) => <option key={doctor} value={doctor}>{doctor}</option>)}
+                  {personOptions(lectures).map((person) => <option key={person.key} value={person.key}>{person.name}</option>)}
                 </select>
-                {doctorChoice && <ul>{lectures.filter((l) => l.doctor === doctorChoice).sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.startTime.localeCompare(b.startTime)).map((l) => <li key={l.id}>{l.day} · {formatTime(l.startTime)} – {formatTime(l.endTime)} · {l.name} · {l.hall}</li>)}</ul>}
+                {doctorChoice && <ul>{lectures.filter((l) => lectureHasPerson(l, doctorChoice)).sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.startTime.localeCompare(b.startTime)).map((l) => <li key={l.id}>{l.day} · {formatTime(l.startTime)} – {formatTime(l.endTime)} · {l.name} · {l.hall}</li>)}</ul>}
               </div>
             </section>
 
@@ -1899,16 +2020,26 @@ function App() {
                 />
               </label>
 
-              <label className="form-field">
-                <span>اسم الدكتور *</span>
-                <input
-                  name="doctor"
-                  value={form.doctor}
-                  onChange={updateForm}
-                  placeholder="اسم عضو هيئة التدريس"
-                  required
-                />
-              </label>
+              <div className="form-grid">
+                <label className="form-field">
+                  <span>اسم الدكتور</span>
+                  <input
+                    name="doctor"
+                    value={form.doctor}
+                    onChange={updateForm}
+                    placeholder="مثال: أ.د/ سعد حسن"
+                  />
+                </label>
+                <label className="form-field">
+                  <span>اسم المعيد (اختياري)</span>
+                  <input
+                    name="assistant"
+                    value={form.assistant}
+                    onChange={updateForm}
+                    placeholder="مثال: محمد عماد"
+                  />
+                </label>
+              </div>
 
               <div className="form-grid">
                 <label className="form-field">
